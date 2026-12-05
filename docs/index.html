@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>idrac6-ng: modern firmware for the Dell iDRAC6 (PowerEdge 11G)</title>
+<meta name="description" content="A modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell&#x27;s 2.92: HTML5 console and web pages instead of Java and ActiveX, OpenSSH 10, updated open-source packages, Active Directory and single sign-on. Flashed and rolled back with Dell&#x27;s own update page.">
+<meta name="google-site-verification" content="TqbXre6qrm9jaoj6tFwRRiI2vuQilAZLm6kUJA-etmo">
+<link rel="canonical" href="https://le-syl21.github.io/idrac6-ng/">
+<link rel="alternate" hreflang="en" href="https://le-syl21.github.io/idrac6-ng/">
+<link rel="alternate" hreflang="fr" href="https://le-syl21.github.io/idrac6-ng/fr/">
+<link rel="alternate" hreflang="x-default" href="https://le-syl21.github.io/idrac6-ng/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="idrac6-ng: modern firmware for the Dell iDRAC6 (PowerEdge 11G)">
+<meta property="og:description" content="A modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell&#x27;s 2.92: HTML5 console and web pages instead of Java and ActiveX, OpenSSH 10, updated open-source packages, Active Directory and single sign-on. Flashed and rolled back with Dell&#x27;s own update page.">
+<meta property="og:url" content="https://le-syl21.github.io/idrac6-ng/">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+<link rel="stylesheet" href="style.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "idrac6-ng", "applicationCategory": "Firmware", "operatingSystem": "Dell iDRAC6", "softwareVersion": "2.95.01", "url": "https://le-syl21.github.io/idrac6-ng/", "downloadUrl": "https://github.com/Le-Syl21/idrac6-ng/releases/latest", "inLanguage": "en", "description": "A modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's 2.92: HTML5 console and web pages instead of Java and ActiveX, OpenSSH 10, updated open-source packages, Active Directory and single sign-on. Flashed and rolled back with Dell's own update page."}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="./">iDRAC6 <span>NG</span></a>
+<nav class="main"><a href="#proof">Screenshots</a><a href="#changes">What changes</a><a href="#compat">Compatibility</a><a href="#flash">Flash</a><a href="#rollback">Rollback</a></nav>
+<details class="lang"><summary aria-label="Language"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3c-2.5 2.7-3.8 5.7-3.8 9s1.3 6.3 3.8 9"/></svg><span>English</span></summary><ul><li><a href="" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="fr/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</div></header>
+<main><div class="wrap">
+<h1>idrac6-ng: a modern firmware for the Dell iDRAC6</h1>
+<p class="lead">Dell&#x27;s last iDRAC6 firmware, 2.92, with its Java and ActiveX clients replaced by an HTML5 console and web pages, and its open-source software brought up to date. Dell&#x27;s own programs, kernel and boot loader are kept. Version 2.95 (Build 01), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the models Dell lists for 2.92); tried on a real R710 and in an emulator.</p>
+<p><a class="btn" href="https://github.com/Le-Syl21/idrac6-ng/releases/latest">Download the .d6 image</a> <a class="btn ghost" href="https://github.com/Le-Syl21/idrac6-ng/tree/main/docs">Documentation</a> <a class="btn ghost" href="https://discord.gg/T37DYHmt2j">Ask on Discord</a></p>
+
+<h2>What it brings</h2>
+<ul>
+<li><strong>No more Java or ActiveX</strong>: the web interface written again in HTML5, with Dell's pages, settings and six languages, their help and a search of the settings.</li>
+<li><strong>An HTML5 virtual console</strong> in a browser tab, with virtual media (ISO as CD/DVD, disk image as floppy or USB storage), carried by a small relay on the iDRAC over a TLS WebSocket.</li>
+<li><strong>Updated open-source components</strong>: OpenSSH 10.6p2, OpenSSL 1.0.2u with Debian ELTS patches, BusyBox 1.36.1, bash 5.3, curl 8.23 and more.</li>
+<li><strong>Active Directory login</strong> through Dell's own PAM module, and <strong>browser single sign-on</strong> (Kerberos), without Internet Explorer.</li>
+<li><strong>Buttons greyed by privilege</strong>, as Dell's pages do.</li>
+<li><strong>Dell's own pages stay</strong> at <code>/login.html</code>, with the firmware update and Rollback page.</li>
+</ul>
+
+<h2 id="proof">Booting from the browser, on a real R710</h2>
+<p>Virtual media served by the browser itself: the image files stay on the computer and the page reads them as the server asks, through the HTML5 console. No Java, no plug-in. Taken on 2026-12-05 on a PowerEdge R710 running this firmware, in Chromium; the text was typed through the console.</p>
+<div class="shots">
+<figure><a href="img/boot-floppy-drdos.webp"><img src="img/boot-floppy-drdos.webp" alt="A floppy image: Caldera DR-DOS 7.03, booted from the virtual floppy drive." width="1600" height="1000" loading="lazy"></a><figcaption>A floppy image: Caldera DR-DOS 7.03, booted from the virtual floppy drive.</figcaption></figure>
+<figure><a href="img/boot-usb-ventoy.webp"><img src="img/boot-usb-ventoy.webp" alt="A USB key image: Ventoy 1.1.19, booted from virtual USB storage." width="1600" height="1000" loading="lazy"></a><figcaption>A USB key image: Ventoy 1.1.19, booted from virtual USB storage.</figcaption></figure>
+<figure><a href="img/boot-usb-grub.webp"><img src="img/boot-usb-grub.webp" alt="The same key: Ventoy&#x27;s GRUB command line, typed in through the console." width="1600" height="1000" loading="lazy"></a><figcaption>The same key: Ventoy&#x27;s GRUB command line, typed in through the console.</figcaption></figure>
+<figure><a href="img/boot-cd-tinycore.webp"><img src="img/boot-cd-tinycore.webp" alt="A CD image: Tiny Core Linux 16.2 on the server&#x27;s own Xeon, booted from the virtual CD/DVD drive." width="1600" height="1000" loading="lazy"></a><figcaption>A CD image: Tiny Core Linux 16.2 on the server&#x27;s own Xeon, booted from the virtual CD/DVD drive.</figcaption></figure>
+</div>
+
+<h2 id="changes">What changes, component by component</h2>
+<p class="legend">Legend: ✅ Dell&#x27;s, untouched · ⬆️ upgraded · 🔧 fixed or patched by us · ❌ removed · ➕ added by us.</p>
+<div class="table"><table class="changes">
+<thead><tr><th>Component</th><th>Dell 2.92</th><th>idrac6-ng 2.95</th><th></th></tr></thead>
+<tbody>
+<tr><td>Linux kernel</td><td>2.6.23.1</td><td>the same, byte for byte</td><td class="mark">✅</td></tr>
+<tr><td>U-Boot</td><td>1.2.0 (Avocent 1.13.8)</td><td>the same, byte for byte</td><td class="mark">✅</td></tr>
+<tr><td>Image header</td><td>2.92 build 5</td><td>the same but the version bytes: 2.95 build 1</td><td class="mark">🔧</td></tr>
+<tr><td><code>/etc/fw_ver</code></td><td><code>2.92.05</code></td><td>first line <code>2.95.01</code> (the build date lines stay Dell&#x27;s)</td><td class="mark">🔧</td></tr>
+<tr><td>glibc</td><td>2.3.6 (LinuxThreads)</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>OpenSSH (sshd, ssh-keygen, ssh, scp, sftp, sftp-server)</td><td>7.4</td><td>10.6p2, OpenSSL 3.5.10 static inside; Dell&#x27;s login flow ported</td><td class="mark">⬆️</td></tr>
+<tr><td>OpenSSH <code>sshd-session</code>, <code>sshd-auth</code></td><td>none</td><td>added (OpenSSH 10)</td><td class="mark">➕</td></tr>
+<tr><td><code>ssh-add</code>, <code>ssh-agent</code>, <code>ssh-keyscan</code>, <code>ssh-keysign</code>, <code>ssh-pkcs11-helper</code>, <code>etc/ssh/moduli</code></td><td>present</td><td>removed: nothing in the firmware calls them</td><td class="mark">❌</td></tr>
+<tr><td><code>etc/ssh/sshd_config</code>, <code>etc/sysapps_script/sshd.startup</code></td><td>Dell&#x27;s</td><td>replaced by ours, for OpenSSH 10</td><td class="mark">🔧</td></tr>
+<tr><td>OpenSSL for Dell&#x27;s programs (libssl, libcrypto, openssl)</td><td>1.0.2h</td><td>1.0.2u + Debian ELTS (Freexian) patches, same SONAME</td><td class="mark">⬆️</td></tr>
+<tr><td>BusyBox</td><td>1.8.2</td><td>1.36.1 + 43 patches of fixes</td><td class="mark">⬆️</td></tr>
+<tr><td>Dell&#x27;s BusyBox binary</td><td><code>bin/busybox</code></td><td>kept whole as <code>bin/busybox.dell</code> for 17 applets (init, getty, login, telnetd, mount, umount, fdisk, arp...)</td><td class="mark">✅</td></tr>
+<tr><td>bash</td><td>3.2.0</td><td>5.3.20</td><td class="mark">⬆️</td></tr>
+<tr><td>zlib</td><td>1.2.3</td><td>1.4</td><td class="mark">⬆️</td></tr>
+<tr><td>libxml2</td><td>2.9.0</td><td>2.9.14 + Debian patches</td><td class="mark">⬆️</td></tr>
+<tr><td>libpng</td><td>1.2.20</td><td>1.2.59</td><td class="mark">⬆️</td></tr>
+<tr><td>libcurl</td><td>7.17.0</td><td>8.23.0, patched to send the empty Basic login Dell&#x27;s CIM client needs</td><td class="mark">⬆️</td></tr>
+<tr><td>net-snmp core, agent, helpers</td><td>5.4.1</td><td>5.4.4</td><td class="mark">⬆️</td></tr>
+<tr><td>net-snmp <code>libnetsnmpmibs</code>, <code>libnetsnmptrapd</code>, <code>snmpd</code></td><td>Dell code inside</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>Appweb 2.4.2 (web server) and Dell&#x27;s modules (<code>libDataHandler.so</code>, <code>libavctAuth.so</code>...)</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td><code>libappweb.so.2.4.2</code></td><td>Dell&#x27;s build</td><td>one fix of 4 ARM instructions in <code>MprSocket::openServer</code>: always listen on <code>::</code> (IPv4 and IPv6)</td><td class="mark">🔧</td></tr>
+<tr><td><code>appweb.conf.template</code></td><td><code>SSLCipherSuite ${SSL_CIPHER_SUITES}</code></td><td>DHE (1024-bit group), null, export, low and RC4 ciphers excluded</td><td class="mark">🔧</td></tr>
+<tr><td><code>mime.types</code></td><td></td><td><code>image/svg+xml svg</code> added</td><td class="mark">🔧</td></tr>
+<tr><td>Closed programs: <code>fullfw</code> (IPMI, UDP 623), <code>avct_server</code> (console, 5900), <code>guiDataServer</code>, <code>ipmiextd</code></td><td>Dell&#x27;s</td><td>unchanged, run as before</td><td class="mark">✅</td></tr>
+<tr><td>Linux-PAM 0.81.8 and Dell&#x27;s PAM modules</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>Heimdal 1.2.1, cyrus-sasl 2.1.23, OpenLDAP 2.4.32 (Active Directory login)</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>sfcb 1.2.5, openwsman</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>libsqlite3 3.4.1, libxslt, uriparser, ldns, unzip</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>dhcp6c, nsupdate, portmap, msmtp, sysklogd, tcpdump, ethtool, iptables 1.4.0, e2fsprogs 1.40.7, ifplugd, gdb</td><td>Dell&#x27;s</td><td>unchanged</td><td class="mark">✅</td></tr>
+<tr><td>Dell&#x27;s web pages (<code>/login.html</code>, firmware update and Rollback page...)</td><td>Dell&#x27;s</td><td>still in the image, at their own names</td><td class="mark">✅</td></tr>
+<tr><td><code>start.html</code></td><td>leads to <code>/login.html</code></td><td>leads to our web pages</td><td class="mark">🔧</td></tr>
+<tr><td><code>index.html</code>, <code>vkvm.html</code>, <code>sysSummary.jsesp</code></td><td>console buttons start Java or ActiveX</td><td>console buttons open the HTML5 console in a new tab</td><td class="mark">🔧</td></tr>
+<tr><td><code>index.html</code>, <code>ssologin.html</code>, <code>login.html</code></td><td>single sign-on (Kerberos) leads to Dell&#x27;s pages</td><td>it leads to our pages, or to our login page when it fails</td><td class="mark">🔧</td></tr>
+<tr><td><code>functions.js</code></td><td></td><td>the console relay&#x27;s port joins the ports checked for conflicts</td><td class="mark">🔧</td></tr>
+<tr><td><code>sclogin.html</code> (smart card login)</td><td>an ActiveX control</td><td>a short page saying it is gone</td><td class="mark">🔧</td></tr>
+<tr><td><code>etc/init.d/preinit.sh</code></td><td></td><td>starts the random seed script</td><td class="mark">🔧</td></tr>
+<tr><td><code>etc/init.d/postinit.sh</code>, <code>postinit_adv.sh</code></td><td></td><td>start the console relay</td><td class="mark">🔧</td></tr>
+<tr><td>Java jars of <code>/software/</code> (16: <code>avctKVM.jar</code>, <code>avctKVMIO*.jar</code>, <code>avctVM*.jar</code>, <code>avctJPCSC*.jar</code>, <code>jpcsc.jar</code>, 3.07 MB)</td><td>Dell&#x27;s</td><td>kept, for thick clients only; our pages do not use them</td><td class="mark">✅</td></tr>
+<tr><td>ActiveX <code>.cab</code> of <code>/software/</code> (<code>AVCT_KVM_VM.cab</code>, <code>rac5scl.cab</code>, <code>scadplugin.cab</code>, 4.65 MB, Internet Explorer only)</td><td>Dell&#x27;s</td><td>removed</td><td class="mark">❌</td></tr>
+<tr><td>Pages that only load Java or ActiveX (<code>viewer.esp</code>, <code>activeXViewer.esp</code>, <code>rac5vkvm.js</code>, <code>winkvm.asp</code>, <code>winvkvm.htm</code>)</td><td>Dell&#x27;s</td><td>removed</td><td class="mark">❌</td></tr>
+<tr><td>HTML5 web interface (<code>/public/&lt;hash&gt;/</code>), with language packs made from Dell&#x27;s firmware</td><td>none</td><td>added</td><td class="mark">➕</td></tr>
+<tr><td>HTML5 console (page modules, decoder worker, <code>codec.wasm</code>)</td><td>none</td><td>added</td><td class="mark">➕</td></tr>
+<tr><td>Console relay <code>idrac6-relay</code> (WebSocket over TLS, port 5901) and its start script</td><td>none</td><td>added</td><td class="mark">➕</td></tr>
+<tr><td><code>I_2000_random_seed.sh</code> (random seed kept across boots)</td><td>none</td><td>added</td><td class="mark">➕</td></tr>
+</tbody></table></div>
+<p>Every change, exactly: <a href="https://github.com/Le-Syl21/idrac6-ng/blob/main/docs/dell-changes.md">docs/dell-changes.md</a> and <a href="https://github.com/Le-Syl21/idrac6-ng/blob/main/docs/packages.md">docs/packages.md</a>.</p>
+
+<h2 id="compat">Compatibility</h2>
+<ul>
+<li>Chromium and Firefox on Linux: login (local and Active Directory users), single sign-on, console and virtual media work. Windows browsers are not tested yet.</li>
+<li>Firefox keeps certificate exceptions per port: accept the iDRAC's certificate once on the relay port too (<code>https://IDRAC:5901/</code>); the console page links to it.</li>
+<li>Single sign-on: open the iDRAC by its name, never its address, and allow the browser to send it its Kerberos ticket.</li>
+<li>Thick clients: Dell's Java jars stay in <code>/software/</code> for programs that download them, such as <a href="https://github.com/DomiStyle/docker-idrac6">DomiStyle/docker-idrac6</a>; port 5900 is unchanged.</li>
+</ul>
+<p>Full matrix, browser by browser and client by client: <a href="https://github.com/Le-Syl21/idrac6-ng/blob/main/docs/compatibility.md">docs/compatibility.md</a>.</p>
+
+<h2 id="flash">Flashing in three steps</h2>
+<ol>
+<li>Download <code>firmimg.d6</code> from the <a href="https://github.com/Le-Syl21/idrac6-ng/releases/latest">latest release</a>. Export your settings and keep Dell's 2.92 <code>firmimg.d6</code> outside the server.</li>
+<li>Open <code>https://IDRAC/login.html</code>, log in, then Remote Access, iDRAC6, Update: choose the <code>.d6</code>, Upload.</li>
+<li>Leave “Preserve Configuration” checked, Next, confirm. After a few minutes the iDRAC resets into idrac6-ng, with its settings, users and SSH keys.</li>
+</ol>
+
+<h2 id="rollback">Going back: one click</h2>
+<p>The iDRAC keeps two firmwares, and an update writes the standby one: Dell's 2.92 stays there after you install idrac6-ng. On the same Dell page, <strong>Rollback</strong>, Next, confirm: the iDRAC switches back and resets in seconds (checked on a real R710). After two updates to idrac6-ng in a row, flash Dell's <code>firmimg.d6</code> with the same page instead. Details: <a href="https://github.com/Le-Syl21/idrac6-ng/blob/main/docs/rollback.md">docs/rollback.md</a>.</p>
+
+<h2>Build it yourself</h2>
+<p>The build starts from your own copy of Dell's 2.92 firmware, checks every byte it replaces, and is tested in QEMU: <a href="https://github.com/Le-Syl21/idrac6-ng/blob/main/docs/build.md">docs/build.md</a>.</p>
+
+<p class="note">idrac6-ng is not affiliated with, endorsed by or supported by Dell. Flashing is at your own risk: keep Dell&#x27;s firmware and your settings at hand.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="https://github.com/Le-Syl21/idrac6-ng">Source and issues on GitHub</a>
+<a href="https://discord.gg/T37DYHmt2j">Discord</a>
+<span>Dell, iDRAC and PowerEdge are trademarks of Dell Inc. The image contains Dell&#x27;s firmware with the changes listed here.</span>
+</div></footer>
+</body>
+</html>

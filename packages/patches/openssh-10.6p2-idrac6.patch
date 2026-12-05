@@ -1,0 +1,86 @@
+diff --git a/auth.c b/auth.c
+index a4a37c1..b9f5e95 100644
+--- a/auth.c
++++ b/auth.c
+@@ -456,6 +456,31 @@ check_key_in_hostfiles(struct passwd *pw, struct sshkey *key, const char *host,
+ 	return host_status;
+ }
+ 
++/*
++ * iDRAC6: accounts live in Dell's settings store (or a directory server), not in /etc/passwd.
++ * Every login is the Unix user "racuser", PAM decides who may enter; the record of a local
++ * account, filled by libosi, gives the home directory its public keys are in. Layout known from
++ * Dell's sshd: name at 0 (64 bytes), home at 258, 520 bytes in all.
++ */
++extern int osi_getUserByName(void *) __attribute__((weak)); /* only sshd-session links it */
++
++static struct passwd *
++idrac_getpwnam(const char *user)
++{
++	static char rec[1024], home[263];
++	struct passwd *pw;
++
++	if ((pw = getpwnam("racuser")) == NULL)
++		return NULL;
++	memset(rec, 0, sizeof(rec));
++	strlcpy(rec, user, 64);
++	if (osi_getUserByName && strlen(user) < 64 && osi_getUserByName(rec) == 0) {
++		strlcpy(home, rec + 258, sizeof(home));
++		pw->pw_dir = home;
++	}
++	return pw;
++}
++
+ struct passwd *
+ getpwnamallow(struct ssh *ssh, const char *user)
+ {
+@@ -474,7 +499,7 @@ getpwnamallow(struct ssh *ssh, const char *user)
+ 
+ 	ci = server_get_connection_info(ssh, 1, options.use_dns);
+ 	ci->user = user;
+-	ci->user_invalid = getpwnam(user) == NULL;
++	ci->user_invalid = 0;
+ 	parse_server_match_config(&options, &includes, ci);
+ 	log_change_level(options.log_level);
+ 	log_verbose_reset();
+@@ -489,7 +514,7 @@ getpwnamallow(struct ssh *ssh, const char *user)
+ 	aix_setauthdb(user);
+ #endif
+ 
+-	pw = getpwnam(user);
++	pw = idrac_getpwnam(user);
+ 
+ #if defined(_AIX) && defined(HAVE_SETAUTHDB)
+ 	aix_restoreauthdb();
+diff --git a/session.c b/session.c
+index 9125cbb..a327060 100644
+--- a/session.c
++++ b/session.c
+@@ -1520,6 +1520,9 @@ do_child(struct ssh *ssh, Session *s, const char *command)
+ #ifdef USE_PAM
+ 	if (options.use_pam && !is_pam_session_open()) {
+ 		debug3("PAM session not opened, exiting");
++		if (sshbuf_putf(loginmsg, "\n\rNo more sessions are "
++		    "available for this type of connection!\n\r") != 0)
++			debug3("no login message");
+ 		display_loginmsg();
+ 		exit(254);
+ 	}
+diff --git a/sshd.c b/sshd.c
+index da2aba9..f17db7c 100644
+--- a/sshd.c
++++ b/sshd.c
+@@ -971,9 +971,10 @@ server_accept_loop(int *sock_in, int *sock_out, int *newsock, int *config_s,
+ 			received_siginfo = 0;
+ 		}
+ 		if (oactive != children_active) {
+-			setproctitle("%s [listener] %d of %d-%d startups",
+-			    listener_proctitle, children_active,
+-			    options.max_startups_begin, options.max_startups);
++			/*
++			 * iDRAC6: the title stays "/sbin/sshd ARGS", which
++			 * Dell's monitors look for.
++			 */
+ 			oactive = children_active;
+ 		}
+ 		if (received_sighup) {

@@ -1,0 +1,11 @@
+[package]
+name = "relay-dev"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Replays a recorded iDRAC6 video channel to the console page, on 127.0.0.1"
+
+[dependencies]
+idrac6-video = { path = "../codec", features = ["encode"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }

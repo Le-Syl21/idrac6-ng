@@ -1,0 +1,10 @@
+#!/bin/sh
+# /init of the test machine: Dell's userland on a Debian 2.6.26 versatile kernel (no Dell driver).
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/avct/sbin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t tmpfs tmpfs /tmp
+mkdir -p /dev/pts; mount -t devpts devpts /dev/pts
+echo "=== iDRAC6 userland up"; uname -a; cat /proc/cpuinfo | head -2; free | head -2
+for m in mii smc91x; do insmod /lab/$m.ko; done
+ifconfig lo 127.0.0.1 up; ifconfig eth0 10.0.2.15 netmask 255.255.255.0 up
+[ -x /lab/run ] && /lab/run
+echo "=== done"; poweroff -f

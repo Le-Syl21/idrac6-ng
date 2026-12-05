@@ -1,0 +1,39 @@
+From 41452c49cca669c70dc2b5f0f10ac18ef1681667 Mon Sep 17 00:00:00 2001
+From: Denys Vlasenko <vda.linux@googlemail.com>
+Date: Wed, 7 Jun 2023 10:54:34 +0200
+Subject: [PATCH 04/43] awk: fix SEGV on read error in -f PROGFILE
+
+function                                             old     new   delta
+awk_main                                             829     843     +14
+
+Signed-off-by: Denys Vlasenko <vda.linux@googlemail.com>
+(cherry picked from commit 113685fbcd4c3432ec9b640583d50ba8da2102e8)
+---
+ editors/awk.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/editors/awk.c b/editors/awk.c
+index 77aa7b3e8..dccf3d278 100644
+--- a/editors/awk.c
++++ b/editors/awk.c
+@@ -3586,8 +3586,6 @@ static var *evaluate(node *op, var *res)
+ #undef sreg
+ }
+ 
+-/* -------- main & co. -------- */
+-
+ static int awk_exit(void)
+ {
+ 	unsigned i;
+@@ -3694,6 +3692,8 @@ int awk_main(int argc UNUSED_PARAM, char **argv)
+ 		g_progname = llist_pop(&list_f);
+ 		fd = xopen_stdin(g_progname);
+ 		s = xmalloc_read(fd, NULL); /* it's NUL-terminated */
++		if (!s)
++			bb_perror_msg_and_die("read error from '%s'", g_progname);
+ 		close(fd);
+ 		parse_program(s);
+ 		free(s);
+-- 
+2.43.0
+

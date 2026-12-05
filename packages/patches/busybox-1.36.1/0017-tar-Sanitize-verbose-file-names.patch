@@ -1,0 +1,31 @@
+From 1e470f9cc4b47d93d2ac849d1f7c9ab842b4ad13 Mon Sep 17 00:00:00 2001
+From: Anton Skorup <anton.skorup@axis.com>
+Date: Thu, 27 Aug 2026 13:47:52 +0200
+Subject: [PATCH 17/43] tar: Sanitize verbose file names
+
+function                                             old     new   delta
+writeTarHeader                                       859     869     +10
+
+Signed-off-by: Anton Skorup <anton.skorup@axis.com>
+Signed-off-by: Denys Vlasenko <vda.linux@googlemail.com>
+(cherry picked from commit 436223e2b77dd60aca7dfec91bf9af0b1787e5fe)
+---
+ archival/tar.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/archival/tar.c b/archival/tar.c
+index cf8c2d1f6..8ee784954 100644
+--- a/archival/tar.c
++++ b/archival/tar.c
+@@ -427,7 +427,7 @@ static int writeTarHeader(struct TarBallInfo *tbInfo,
+ 		/* GNU "tar cvvf" prints "extended" listing a-la "ls -l" */
+ 		/* We don't have such excesses here: for us "v" == "vv" */
+ 		/* '/' is probably a GNUism */
+-		fprintf(vbFd, "%s%s\n", header_name,
++		fprintf(vbFd, "%s%s\n", printable_string(header_name),
+ 				S_ISDIR(statbuf->st_mode) ? "/" : "");
+ 	}
+ 
+-- 
+2.43.0
+

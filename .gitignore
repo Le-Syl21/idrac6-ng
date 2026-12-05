@@ -1,0 +1,7 @@
+# Third-party code and Dell files: fetched by tools/fetch.sh, never committed
+/vendor/
+# Extractions, captures, anything from a real machine
+/work/
+/firm/
+*.d6
+__pycache__/

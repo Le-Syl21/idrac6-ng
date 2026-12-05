@@ -1,0 +1,22 @@
+Dell's CIM client sets CURLOPT_USERPWD to ":" and sfcbd wants the resulting "Authorization: Basic Og=="
+(it then identifies the local caller by itself); curl 7.17 sent it, curl 8 drops empty credentials.
+--- a/lib/http.c
++++ b/lib/http.c
+@@ -349,7 +349,7 @@
+ static bool pickoneauth(struct auth *pick, unsigned long mask,
+                         struct Curl_creds *creds)
+ {
+-  bool have_user_pass = Curl_creds_has_user_or_pass(creds);
++  bool have_user_pass = creds && (Curl_creds_has_user_or_pass(creds) || !Curl_creds_has_oauth_bearer(creds));
+   bool picked;
+   /* only deal with authentication we want */
+   unsigned long avail = pick->avail & pick->want & mask;
+@@ -739,7 +739,7 @@
+                                 STRCONST("Proxy-authorization"))) ||
+ #endif
+        (!proxy && data->state.creds &&
+-        Curl_creds_has_user_or_pass(data->state.creds) &&
++        !Curl_creds_has_oauth_bearer(data->state.creds) &&
+         !Curl_checkheaders(data, STRCONST("Authorization")))) {
+       auth = "Basic";
+       result = http_output_basic(data, conn, proxy);

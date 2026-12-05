@@ -1,0 +1,72 @@
+#!/bin/sh
+# sshd.startup start|stop|restart: called by S_7020_sshd.sh, which has put our sshd_config in /etc/ssh
+# (on flash). Own replacement of Dell's script for OpenSSH 10.
+D=/etc/ssh
+get() { /avct/sbin/aim_config_get_$1 $2 2>/dev/null; }
+say() { logger -t sshd.startup "$*"; echo "sshd: $*"; }
+
+wait_entropy() {
+	# no getrandom on this kernel: no key before the pool has once held 128 bits
+	i=0
+	while [ "$(cat /proc/sys/kernel/random/entropy_avail)" -lt 128 ] && [ $i -lt 120 ]; do
+		i=$((i + 1)); ls -lR /proc/self /sys/class > /dev/null 2>&1; sleep 1
+	done
+	[ $i -ge 120 ] && say "pool still below 128 bits after 120 s"
+	return 0
+}
+
+genkey() { # type, bits
+	f=$D/ssh_host_$1_key
+	[ -s $f ] && [ -s $f.pub ] && return 0
+	rm -f $f $f.pub
+	/bin/ssh-keygen -q -t $1 ${2:+-b $2} -f $f -C '' -N '' || return 1
+	sync
+}
+
+config() {
+	c=/tmp/sshd_config.$$
+	cp $D/sshd_config $c
+	p=$(get int pm_int_ssh_port); t=$(get int pm_int_ssh_session_timeout); k=no
+	[ "$(get bool ameastatus_bool_amea_present)" = true ] && k=yes
+	sed -i -e '/^Port /d' -e '/^ChannelTimeout /d' -e '/^UnusedConnectionTimeout /d' -e '/^PubkeyAuthentication /d' $c
+	{
+		echo "Port ${p:-22}"
+		echo "PubkeyAuthentication $k"
+		[ -n "$t" ] && [ "$t" -gt 0 ] && printf 'ChannelTimeout *=%ss\nUnusedConnectionTimeout %ss\n' "$t" "$t"
+	} >> $c
+	cmp -s $c $D/sshd_config || cp $c $D/sshd_config
+	rm -f $c
+}
+
+start() {
+	# left by Dell's OpenSSH 7.4
+	rm -f $D/moduli $D/ssh_host_dsa_key $D/ssh_host_dsa_key.pub $D/ssh_host_key $D/ssh_host_key.pub
+	[ -s $D/ssh_host_ed25519_key ] || wait_entropy
+	genkey ed25519 && genkey ecdsa 256 || { say "no host key"; exit 1; }
+	config
+	# JFFS2 of this kernel stores modes without the umask; sshd refuses writable key directories
+	chmod go-w /flash/data0/home /flash/data0/home/* /flash/data0/home/*/.ssh /flash/data0/home/*/.ssh/* 2>/dev/null
+	chown 0:0 /var/empty; chmod 755 /var/empty
+	[ "$(get bool pm_bool_ssh_enabled)" = true ] || return 0
+	/sbin/sshd -g 120
+	if ! [ -s $D/ssh_host_rsa_key ]; then
+		# slow: sshd already answers with its other keys
+		genkey rsa 3072 && [ -s /var/run/sshd.pid ] && kill -HUP "$(cat /var/run/sshd.pid)"
+	fi
+}
+
+stop() {
+	for p in $(ps | grep '/sbin/sshd' | grep -v grep | awk '{print $1}'); do kill -9 $p 2>/dev/null; done
+	if [ "$(get bool pm_bool_ssh_enabled)" = false ]; then
+		for p in $(ps | grep -E 'sshd(-session|-auth)?: ' | grep -v grep | awk '{print $1}'); do kill -9 $p 2>/dev/null; done
+	fi
+	killall -9 ssh-keygen 2>/dev/null
+}
+
+case "$1" in
+	start) start ;;
+	stop) stop ;;
+	restart) stop; start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac
+exit 0

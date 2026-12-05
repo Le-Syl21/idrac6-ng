@@ -1,0 +1,17 @@
+[workspace]
+members = ["codec", "relay-dev"]
+resolver = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+
+# Debug checks (overflow, bounds) stay on in tests, at a usable speed.
+[profile.test]
+opt-level = 1

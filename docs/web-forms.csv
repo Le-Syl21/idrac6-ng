@@ -1,0 +1,276 @@
+name,page,field type,value format,allowed values and limits,source file,status
+ad_certificate,admgmt.html,none (displayed only),always empty,in the request because it is in the field list without a form element; in QEMU the certificate stayed,admgmt.html,observed in QEMU
+ADCertValidationEnabled,admgmt.html,checkbox,0 or 1,1 refused by the page without a directory CA certificate,admgmt.html,observed in QEMU
+addiag,adtest.html ldaptest.html,"form, function","data?set=addiag(user,password,0) then textdata?set=addiag(user,password,n)","n = 1 Active Directory, 2 LDAP; printable ASCII; user at most 512 (AD) or 254 (LDAP); percent-encoded only, not backslash-escaped",adtest.html ldaptest.html,observed in QEMU
+ADDomainServer,admgmt.html,"text, escaped","host name, IPv4 or IPv6","maxlength 254; at least one, checked only if cfgADDcSRVLookupEnable is 0",admgmt.html + dnslookup.js,observed in QEMU
+ADDomainServer2,admgmt.html,"text, escaped","host name, IPv4 or IPv6","maxlength 254; at least one, checked only if cfgADDcSRVLookupEnable is 0",admgmt.html + dnslookup.js,observed in QEMU
+ADDomainServer3,admgmt.html,"text, escaped","host name, IPv4 or IPv6","maxlength 254; at least one, checked only if cfgADDcSRVLookupEnable is 0; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADDracDomain,admgmt.html,"text, escaped","printable ASCII without space, at most 255",required with the extended schema,admgmt.html,observed in QEMU
+ADDracName,admgmt.html,"text, escaped","printable ASCII without space, at most 235",required with the extended schema,admgmt.html,observed in QEMU
+ADExtendedSchemaEnabled,admgmt.html,radio,"1 extended, 2 standard",the radio value 0 is turned into 2,admgmt.html + dnslookup.js,observed in QEMU
+ADGlobalCatalogDomain,admgmt.html,"text, escaped",printable ASCII without space,maxlength 254; standard schema with cfgADGcSRVLookupEnable 0; none asks a confirmation; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGlobalCatalogDomain2,admgmt.html,"text, escaped",printable ASCII without space,maxlength 254; standard schema with cfgADGcSRVLookupEnable 0; none asks a confirmation; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGlobalCatalogDomain3,admgmt.html,"text, escaped",printable ASCII without space,maxlength 254; standard schema with cfgADGcSRVLookupEnable 0; none asks a confirmation; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup1Domain,admgmt.html,"text, escaped",at most 255,"with a name a domain is needed, and the reverse",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup1Name,admgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 255",standard schema; at least one name,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup1Priv,admgmt.html,checkboxes,decimal sum,"1 login, 2 configure, 4 users, 8 logs, 16 server control, 32 console, 64 media, 128 alerts, 256 diagnostics; sent even if the group is empty",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup2Domain,admgmt.html,"text, escaped",at most 255,"with a name a domain is needed, and the reverse; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup2Name,admgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 255",standard schema; at least one name; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup2Priv,admgmt.html,checkboxes,decimal sum,"1 login, 2 configure, 4 users, 8 logs, 16 server control, 32 console, 64 media, 128 alerts, 256 diagnostics; sent even if the group is empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup3Domain,admgmt.html,"text, escaped",at most 255,"with a name a domain is needed, and the reverse; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup3Name,admgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 255",standard schema; at least one name; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup3Priv,admgmt.html,checkboxes,decimal sum,"1 login, 2 configure, 4 users, 8 logs, 16 server control, 32 console, 64 media, 128 alerts, 256 diagnostics; sent even if the group is empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup4Domain,admgmt.html,"text, escaped",at most 255,"with a name a domain is needed, and the reverse; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup4Name,admgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 255",standard schema; at least one name; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup4Priv,admgmt.html,checkboxes,decimal sum,"1 login, 2 configure, 4 users, 8 logs, 16 server control, 32 console, 64 media, 128 alerts, 256 diagnostics; sent even if the group is empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup5Domain,admgmt.html,"text, escaped",at most 255,"with a name a domain is needed, and the reverse; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADGroup5Name,admgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 255",standard schema; at least one name; in QEMU: sent with its current value only,admgmt.html + dnslookup.js,observed in QEMU
+ADGroup5Priv,admgmt.html,checkboxes,decimal sum,"1 login, 2 configure, 4 users, 8 logs, 16 server control, 32 console, 64 media, 128 alerts, 256 diagnostics; sent even if the group is empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADTimeOut,admgmt.html,"text, escaped","15 to 300 s, decimal",maxlength 3,admgmt.html,observed in QEMU
+ADUserDomain1,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain10,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain11,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain12,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain13,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain14,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain15,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain16,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain17,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain18,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain19,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain2,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain20,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain21,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain22,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain23,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain24,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain25,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain26,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain27,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain28,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain29,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain3,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain30,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain31,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain32,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain33,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain34,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain35,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain36,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain37,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain38,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain39,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain4,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain40,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain5,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain6,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain7,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain8,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+ADUserDomain9,admgmt.html,list,"text as entered, not escaped","at most 255 printable ASCII without space, 40 entries; list compacted: entry n is the nth of the list, the rest is sent empty; in QEMU: sent with its current value only",admgmt.html + dnslookup.js,observed in QEMU
+asrEnabled,services.html,checkbox,0 or 1,,services.html,observed in QEMU
+autoNeg,network.html,radio,1 or 0,greyed and forced to 1 unless netMode is dedicated,network.html,from page source
+bootonceEnabled,vkvmconfig.html,checkbox,0 or 1,,vkvmconfig.html,observed in QEMU
+cfgADDcSRVLookupbyUserdomain,admgmt.html,radio,"1 domain of the user, 0 given domain",sent twice as cfgADDcSRVLookupEnable,admgmt.html + dnslookup.js,observed in QEMU
+cfgADDcSRVLookupDomainName,admgmt.html,"text, escaped",printable ASCII without space,maxlength 254; required if cfgADDcSRVLookupEnable 1 and by user domain 0,admgmt.html + dnslookup.js,observed in QEMU
+cfgADDcSRVLookupEnable,admgmt.html,radio,0 or 1,"sent twice: empty in the field list, then 0 or 1 at the end",admgmt.html + dnslookup.js,observed in QEMU
+cfgADGcSRVLookupEnable,admgmt.html,radio,0 or 1,sent twice as cfgADDcSRVLookupEnable,admgmt.html + dnslookup.js,observed in QEMU
+cfgADRootDomain,admgmt.html,"text, escaped",printable ASCII without space,maxlength 254; required if cfgADGcSRVLookupEnable 1,admgmt.html + dnslookup.js,observed in QEMU
+clearASR,lastcrash.html,button,0,confirmation,lastcrash.html,observed in QEMU
+clearRACLog,raclog.html,button,1,confirmation; the page waits 4.5 s before reading,raclog.html,observed in QEMU
+clearSEL,sel.html,button,1,confirmation,sel.html,observed in QEMU
+deleteControl,terminal.html,select,option value,"0 outputs del, 1 outputs backspace; in QEMU: sent with its current value only",terminal.html,observed in QEMU
+dhcpForDNSDomain,network.html,checkbox,0 or 1,unchecked and greyed unless v4DHCPEnabled or v6DHCPEnabled,network.html,from page source
+dnsDomain,network.html,"text, escaped",as hostname,maxlength 254; checked and editable only if dhcpForDNSDomain is 0,network.html,from page source
+dnsEnabled,network.html,checkbox,0 or 1,,network.html,from page source
+duplex,network.html,radio,"0 full, 1 half",same as netSpeed,network.html,from page source
+echoControl,terminal.html,select,option value,"0 disabled, 1 enabled",terminal.html,observed in QEMU
+firstBootDevice,firstboot.html,select,option value,"0 none, 1 PXE, 6 BIOS setup, 15 floppy, 5 CD/DVD, 2 hard disk, 9 iSCSI, 7 virtual floppy, 8 virtual CD/DVD, 16 SD, 16 + partition number for an attached vFlash partition",firstboot.html,observed in QEMU
+fwRollback,fwupdate.html,checkbox,0 or 1,"fwRollback:n,fwUpdateState:4; 1 keeps the configuration",fwupdate.html,from page source
+fwUpdate,fwupdate.html,checkbox,0 or 1,1 keeps the configuration; 0 also for a file that is not iDRAC firmware,fwupdate.html,from page source
+fwUpdateState,fwupdate.html,page script,"0 cancel or clear, 2 uploaded, 3 uploading, 4 flashing, 6 flashing another image","sent alone, except 4 with fwRollback",fwupdate.html,from page source
+handshakingControl,terminal.html,select,option value,"0 disabled, 1 enabled",terminal.html,observed in QEMU
+hostname,network.html,"text, escaped","letters, digits, hyphen, period; neither hyphen nor period first or last; empty or an IPv4 address also passes",maxlength 63; checked and editable only if dnsEnabled is 1,network.html,from page source
+IdentifyEnable,troubleShootIdentify.html,checkbox,0 or 1,"the page has no get: it always opens unchecked; in QEMU: sent, no read in the page",troubleShootIdentify.html,observed in QEMU
+IdentifyTimeout,troubleShootIdentify.html,"text, escaped",0 to 255 s,"checked only if IdentifyEnable; set to 0 when unchecked; in QEMU: sent, no read in the page",troubleShootIdentify.html,observed in QEMU
+iDracReset,sysSummary.jsesp,button,1,confirmation,sysSummary.jsesp,observed in QEMU
+inputNewLineSeq,terminal.html,select,option value,"0 CR, 1 NULL",terminal.html,observed in QEMU
+ipBlockingEnabled,networkadv.html,checkbox,0 or 1,,networkadv.html,observed in QEMU
+ipBlockingFailCount,networkadv.html,"text, escaped","2 to 16, decimal or 0x hexadecimal",maxlength 80; checked only if ipBlockingEnabled,networkadv.html,observed in QEMU
+ipBlockingFailWindow,networkadv.html,"text, escaped","10 to 65535 s, decimal or 0x hexadecimal",as ipBlockingFailCount,networkadv.html,observed in QEMU
+ipBlockingPenaltyTime,networkadv.html,"text, escaped","10 to 65535 s, decimal or 0x hexadecimal",as ipBlockingFailCount,networkadv.html,observed in QEMU
+ipmiBaud,serial.html,select,index,"0 9600, 1 19200, 2 57600, 3 115200",serial.html,observed in QEMU
+ipmiConMode,serial.html,select,option value,"0 basic, 1 terminal",serial.html,observed in QEMU
+ipmiFlow,serial.html,select,option value,"0 none, 1 RTS/CTS",serial.html,observed in QEMU
+ipmiKey,network.html,"text, escaped","hexadecimal digits, even count, 0 to 40",maxlength 40,network.html,from page source
+ipmiLAN,network.html smartcard.html,checkbox,0 or 1,greyed if scEnabled is 1 or 2; smartcard.html adds ipmiLAN:0 by itself at each accepted Apply,network.html smartcard.html,from page source
+ipmiMinPriv,network.html,select,option value,"4 administrator, 3 operator, 2 user",network.html,from page source
+ipmiPrivLevel,serial.html,select,index,"0 administrator, 1 operator, 2 user",serial.html,observed in QEMU
+ipRangeAddress,networkadv.html,"text, escaped",four numbers 0 to 255,maxlength 80; checked only if ipRangeEnabled; in QEMU: sent with its current value only,networkadv.html,observed in QEMU
+ipRangeEnabled,networkadv.html,checkbox,0 or 1,in QEMU: sent with its current value only,networkadv.html,observed in QEMU
+ipRangeSubnetMask,networkadv.html,"text, escaped",four numbers 0 to 255,maxlength 80; checked only if ipRangeEnabled; in QEMU: sent with its current value only,networkadv.html,observed in QEMU
+killSession,ssninfo.html,"button, function",killSession(sessionId),number from activeSessions; not offered for the own session,ssninfo.html,observed in QEMU
+kvmEnabled,vkvmconfig.html,checkbox,0 or 1,0 asks a confirmation and greys the other console fields; in QEMU: sent with its current value only,vkvmconfig.html,observed in QEMU
+kvmEncEnabled,vkvmconfig.html,checkbox,0 or 1,read back as 0/1 (the page also takes NONE or an empty answer as off),vkvmconfig.html,observed in QEMU
+kvmMaxSessions,vkvmconfig.html,select,option value,1 to 4,vkvmconfig.html,observed in QEMU
+kvmPluginType,vkvmconfig.html,select,option value,0 or 1 (native or Java),vkvmconfig.html,observed in QEMU
+kvmPort,vkvmconfig.html,"text, escaped",a number: the page only checks that it differs from the other ports,no maxlength; comes twice in the request of vkvmconfig.html; in QEMU: sent with its current value only,vkvmconfig.html,observed in QEMU
+LDAPEnableMode,admgmt.html dirservice.html ldapmgmt.html,checkbox,"1 none, 2 Active Directory, 3 generic LDAP","dirservice.html: two exclusive checkboxes, sent alone; admgmt.html and ldapmgmt.html keep the other mode when their box is unchecked",dirservice.html admgmt.html ldapmgmt.html,observed in QEMU
+lineEditEnabled,terminal.html,select,option value,"0 disabled, 1 enabled; in QEMU: sent with its current value only",terminal.html,observed in QEMU
+localVideo,vkvmconfig.html,checkbox,0 or 1,,vkvmconfig.html,observed in QEMU
+netEnabled,network.html,checkbox,0 or 1,0 asks a confirmation and greys out the whole page,network.html,from page source
+netMode,network.html,select,option value,"0 dedicated, 1 shared, 2 shared with failover to LOM 2, 3 shared with failover to all LOMs; 0 only with the Enterprise card (ameaPresent=1); 2 or more only if totalSharedLOMs is 2 or 4, 3 only if 4; empty list, so empty value, if no card and 0 LOM; not 0 forces autoNeg 1",network.html,from page source
+netSpeed,network.html,radio,"1 100 Mb, 0 10 Mb",greyed if autoNeg is 1 or netEnabled 0; empty if no choice is checked,network.html,from page source
+newLineSeq,terminal.html,select,option value,"0 none, 1 CR-LF, 2 NULL, 3 CR, 4 LF-CR, 5 LF",terminal.html,observed in QEMU
+nicMTU,network.html,"text, escaped","576 to 1500, decimal or 0x hexadecimal",maxlength 80,network.html,from page source
+OemEventFilteringEnabled,seladvopt.html,checkbox,0 or 1,,seladvopt.html,observed in QEMU
+pbtEnabled,powerbudget.html,checkbox,0 or 1,"0 is sent alone, with a trailing comma; in QEMU: sent with its current value only",powerbudget.html,observed in QEMU
+pbThreshWatts,powerbudget.html,"text, escaped","whole number of watts, minPPCwatts to maxPPCwatts",maxlength 6; sent only with pbtEnabled 1; BTU/h (x 3.413) and percentage boxes are only converted in the page,powerbudget.html,from page source
+pm_bool_email_alert1_enabled,lpefemail.html,checkbox,0 or 1,,lpefemail.html,observed in QEMU
+pm_bool_email_alert2_enabled,lpefemail.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_bool_email_alert3_enabled,lpefemail.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_bool_email_alert4_enabled,lpefemail.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert1_body,lpefemail.html,"text, escaped",printable ASCII,maxlength 64; may be empty,lpefemail.html,observed in QEMU
+pm_str_email_alert1_destination,lpefemail.html,"text, escaped",e-mail address,maxlength 64; checked if enabled or not empty,lpefemail.html,observed in QEMU
+pm_str_email_alert2_body,lpefemail.html,"text, escaped",printable ASCII,maxlength 64; may be empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert2_destination,lpefemail.html,"text, escaped",e-mail address,maxlength 64; checked if enabled or not empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert3_body,lpefemail.html,"text, escaped",printable ASCII,maxlength 64; may be empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert3_destination,lpefemail.html,"text, escaped",e-mail address,maxlength 64; checked if enabled or not empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert4_body,lpefemail.html,"text, escaped",printable ASCII,maxlength 64; may be empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+pm_str_email_alert4_destination,lpefemail.html,"text, escaped",e-mail address,maxlength 64; checked if enabled or not empty; in QEMU: sent with its current value only,lpefemail.html,observed in QEMU
+psRedundancyPolicySet,listpowersup.html,select,number,"1 not redundant; redundant = highest of the bits 8, 4, 2 set in redundancyCapability; 1 asks a confirmation; Apply is greyed if there is only one choice",listpowersup.html,from page source
+PutWorkNotes,Worknotes.html,"form, function","PutWorkNotes(text): @0hh escaping, then percent","maxlength 50; printable ASCII without &, trimmed, not empty",Worknotes.html,observed in QEMU
+pwState,powercontrol.html sysSummary.jsesp,radio or button,number,"0 off, 1 on, 2 power cycle, 3 reset, 4 NMI, 5 graceful shutdown; confirmation",powercontrol.html sysSummary.jsesp,observed in QEMU
+racadmDisabled,services.html,checkbox,0 or 1,1 disables the local configuration by racadm,services.html,observed in QEMU
+racadmEnabled,services.html,checkbox,0 or 1,forced to 0 and greyed by the page without the Enterprise card; greyed if scEnabled is 1,services.html,observed in QEMU
+racBaud,serial.html,select,speed itself,"9600, 19200, 57600, 115200",serial.html,observed in QEMU
+racEscKey,serial.html,"text, escaped",no check in the page,maxlength 3,serial.html,observed in QEMU
+racHistBuf,serial.html,"text, escaped",1 to 8192,maxlength 4; checked only if racSerialEnabled,serial.html,observed in QEMU
+racLoginCmd,serial.html,"text, escaped",no check,maxlength 80,serial.html,observed in QEMU
+racRedirectEna,serial.html,checkbox,0 or 1,in QEMU: sent with its current value only,serial.html,observed in QEMU
+racSerialEnabled,serial.html smartcard.html,checkbox,0 or 1,"1 greys the ipmi fields, 0 greys the rac fields, all are sent anyway; smartcard.html adds racSerialEnabled:0",serial.html smartcard.html,observed in QEMU
+racTimeout,serial.html,"text, escaped","0, or 60 to 1920 s",maxlength 6; checked only if racSerialEnabled,serial.html,observed in QEMU
+remoteFileshrAction,remotefileshr.html vkvmconfig.html,button,"1 Connect, 0 Disconnect","last in the request with user, password and image; answer remoteFileshrActionStatus below 0 is an error; after 0 the page polls remoteFileshrDisconnectStatus every 2 s while it is 1",remotefileshr.html vkvmconfig.html,from page source
+remoteFileshrImage,remotefileshr.html,"text, escaped",path of the image; no check,no maxlength,remotefileshr.html,from page source
+remoteFileshrPwd,remotefileshr.html,"password, escaped","at most 40; ASCII letters, digits, symbols except quotes and , < > ; also the section sign",no maxlength,remotefileshr.html,from page source
+remoteFileshrUser,remotefileshr.html,"text, escaped","at most 40, tested at Connect",no maxlength,remotefileshr.html,from page source
+remoteSyslogEnabled,remoteSyslog.html,checkbox,0 or 1,all fields greyed without the Enterprise card,remoteSyslog.html,observed in QEMU
+remoteSyslogSvr1,remoteSyslog.html,"text, escaped","empty, or letters, digits and - . _ :",maxlength 254,remoteSyslog.html,observed in QEMU
+remoteSyslogSvr2,remoteSyslog.html,"text, escaped","empty, or letters, digits and - . _ :",maxlength 254,remoteSyslog.html,observed in QEMU
+remoteSyslogSvr3,remoteSyslog.html,"text, escaped","empty, or letters, digits and - . _ :",maxlength 254,remoteSyslog.html,observed in QEMU
+resetEntity,powermonitor.html,button,"1 cumulative power, 2 peaks",confirmation,powermonitor.html,observed in QEMU
+romDisabled,services.html,checkbox,0 or 1,1 disables the local configuration by the option ROM,services.html,observed in QEMU
+scCRLCheck,smartcard.html,checkbox,0 or 1,,smartcard.html,observed in QEMU
+scEnabled,network.html serial.html services.html smartcard.html,"select on smartcard.html, hidden elsewhere","0, 1 or 2","0 disabled, 1 enabled, 2 enabled with remote racadm; 1 and 2 ask a confirmation; network.html, serial.html and services.html send back the value they read; in QEMU: sent with its current value only",network.html serial.html services.html smartcard.html,observed in QEMU
+sendmail,lpefemail.html,"button, function","sendmail(address,description,fixed text): values escaped","address and description as in the form, saved or not; answer testStatus 1 is success",lpefemail.html,observed in QEMU
+sendSNMPtrap,lpefdest.html platTrapDest.html,"button, function",sendSNMPtrap(number),"1 to 4 for IPv4, 5 to 8 for IPv6; only if the destination is enabled",lpefdest.html platTrapDest.html,observed in QEMU
+serialOverLanAccInt,soladv.html,"text, escaped",1 to 255,maxlength 3,soladv.html,observed in QEMU
+serialOverLanBaud,sol.html,select,index,"0 9600, 1 19200, 2 57600, 3 115200",sol.html,observed in QEMU
+serialOverLanEnabled,sol.html,checkbox,0 or 1,0 greys the two other fields,sol.html,observed in QEMU
+serialOverLanPriv,sol.html,select,index,"0 administrator, 1 operator, 2 user",sol.html,observed in QEMU
+serialOverLanSendThsh,soladv.html,"text, escaped",1 to 255,maxlength 3,soladv.html,observed in QEMU
+serverCSR,get_gencsr.html,"form, function","GET /bindata?set=serverCSR(cn,o,ou,l,state,country,email): a navigation, the answer is the file","cn o ou l: letters, digits, - . _ space, required; state letters, digits, space; maxlength 254; country two letters; email may be empty; @0hh escaping, then percent",get_gencsr.html,observed in QEMU
+setAllPEFalerts,listpef.html,radio,0 or 1,"always sent with setPEF in one request: setAllPEFalerts:n,setPEF(...)",listpef.html,observed in QEMU
+setPEF,listpef.html,radios and checkboxes,"setPEF(number,action,alert,number,action,alert,...) with every event of getPEF","action 0 none, 2 power off, 4 reboot, 8 power cycle; alert 0 or 1; removable flash events: reboot, cycle and off greyed",listpef.html,observed in QEMU
+snmpCommunity,lpefdest.html,"text, escaped",no check,maxlength 18; first in the request,lpefdest.html,observed in QEMU
+snmpCommunityServices,services.html,"text, escaped",printable ASCII; not empty,maxlength 31; checked only if snmpEnabled; what is sent is not trimmed,services.html,observed in QEMU
+snmpEnabled,services.html,checkbox,0 or 1,,services.html,observed in QEMU
+snmpTrapDest1Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,,lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapDest2Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,,lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapDest3Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapDest4Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapIP1,lpefdest.html platTrapDest.html,"text, not escaped","IPv4: first octet 1 to 223 but not 127, last octet 1 to 254","maxlength 64; if unchecked, empty or 0.0.0.0 also passes on lpefdest.html; platTrapDest.html always wants an address",lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapIP2,lpefdest.html platTrapDest.html,"text, not escaped","IPv4: first octet 1 to 223 but not 127, last octet 1 to 254","maxlength 64; if unchecked, empty or 0.0.0.0 also passes on lpefdest.html; platTrapDest.html always wants an address",lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapIP3,lpefdest.html platTrapDest.html,"text, not escaped","IPv4: first octet 1 to 223 but not 127, last octet 1 to 254","maxlength 64; if unchecked, empty or 0.0.0.0 also passes on lpefdest.html; platTrapDest.html always wants an address; in QEMU: sent with its current value only",lpefdest.html platTrapDest.html,observed in QEMU
+snmpTrapIP4,lpefdest.html platTrapDest.html,"text, not escaped","IPv4: first octet 1 to 223 but not 127, last octet 1 to 254","maxlength 64; if unchecked, empty or 0.0.0.0 also passes on lpefdest.html; platTrapDest.html always wants an address; in QEMU: sent with its current value only",lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapDest1Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,,lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapDest2Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,,lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapDest3Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapDest4Ena,lpefdest.html platTrapDest.html,checkbox,0 or 1,in QEMU: sent with its current value only,lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapIP1,lpefdest.html platTrapDest.html,"text, escaped","IPv6, colons escaped","maxlength 64; if unchecked, empty or :: also passes on lpefdest.html; platTrapDest.html always wants an address",lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapIP2,lpefdest.html platTrapDest.html,"text, escaped","IPv6, colons escaped","maxlength 64; if unchecked, empty or :: also passes on lpefdest.html; platTrapDest.html always wants an address",lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapIP3,lpefdest.html platTrapDest.html,"text, escaped","IPv6, colons escaped","maxlength 64; if unchecked, empty or :: also passes on lpefdest.html; platTrapDest.html always wants an address; in QEMU: sent with its current value only",lpefdest.html platTrapDest.html,observed in QEMU
+snmpV6TrapIP4,lpefdest.html platTrapDest.html,"text, escaped","IPv6, colons escaped","maxlength 64; if unchecked, empty or :: also passes on lpefdest.html; platTrapDest.html always wants an address; in QEMU: sent with its current value only",lpefdest.html platTrapDest.html,observed in QEMU
+sshEnabled,services.html,checkbox,0 or 1,greyed if scEnabled is 1 or 2; in QEMU: sent with its current value only,services.html,observed in QEMU
+sshTimeout,services.html,"text, escaped","0, or 60 to 10800 s, decimal or 0x hexadecimal",maxlength 6; the message of the page says 1920 but its test uses 10800,services.html,observed in QEMU
+SSOEnabled,admgmt.html,checkbox,0 or 1,greyed unless Active Directory is checked,admgmt.html,observed in QEMU
+telnetEnabled,services.html,checkbox,0 or 1,greyed if scEnabled is 1 or 2,services.html,observed in QEMU
+telnetTimeout,services.html,"text, escaped","0, or 60 to 10800 s, decimal or 0x hexadecimal",maxlength 6; the message of the page says 1920 but its test uses 10800,services.html,observed in QEMU
+user,useredit.html,form,"POST /chuser, body user=(id,enabled,name,privileges,password,lanPriv,serialPriv,sol)","id 1 to 16; enabled, sol 0 or 1; name at most 16, no / \ @ . "" ; privileges decimal sum as ADGroupNPriv; password at most 20, empty = unchanged; lanPriv, serialPriv 4, 3, 2 or 15; name and password escaped as @0hh; existing user disabled: the old name is sent",useredit.html,observed in QEMU
+user_sshkey_rmv,get_sshkey_view.html,checkboxes,"user_sshkey_rmv:abcd, always after user_sshkey_rmv_idx","abcd: position k is the digit k to remove key k, else 0",get_sshkey_view.html,observed in QEMU
+user_sshkey_rmv_idx,get_sshkey_view.html,checkboxes,"user_sshkey_rmv_idx:user,user_sshkey_rmv:abcd","abcd: position k is the digit k to remove key k, else 0 (1030 removes 1 and 3)",get_sshkey_view.html,observed in QEMU
+v4DHCPEnabled,network.html,checkbox,0 or 1,0 also unchecks v4DHCPServers,network.html,from page source
+v4DHCPServers,network.html,checkbox,0 or 1,needs v4DHCPEnabled,network.html,from page source
+v4DNS1,network.html,"text, escaped",empty or as v4Gateway,maxlength 15; checked only if v4Enabled and v4DHCPServers is 0,network.html,from page source
+v4DNS2,network.html,"text, escaped",empty or as v4Gateway,maxlength 15; checked only if v4Enabled and v4DHCPServers is 0,network.html,from page source
+v4Enabled,network.html,checkbox,0 or 1,0 asks a confirmation,network.html,from page source
+v4Gateway,network.html,"text, escaped","as v4IPAddr, or 0.0.0.0",maxlength 15; as v4IPAddr,network.html,from page source
+v4IPAddr,network.html,"text, escaped","dotted IPv4: first octet 1 to 223 but not 127, last octet 1 to 254",maxlength 80; checked only if v4Enabled and not DHCP,network.html,from page source
+v4NetMask,network.html,"text, escaped","dotted mask: 255 octets, then one of 0 128 192 224 240 248 252 254, then 0",maxlength 15; as v4IPAddr,network.html,from page source
+v6Addr,network.html,"text, escaped","empty or IPv6, IPv4-mapped allowed; not ::, loopback, multicast; colons escaped",maxlength 65; checked only if v6Enabled and not v6DHCPEnabled,network.html,from page source
+v6DHCPEnabled,network.html,checkbox,0 or 1,0 also unchecks v6DHCPServers,network.html,from page source
+v6DHCPServers,network.html,checkbox,0 or 1,needs v6DHCPEnabled,network.html,from page source
+v6DNS1,network.html,"text, escaped",as v6Gateway,maxlength 65; checked only if v6Enabled and v6DHCPServers is 0,network.html,from page source
+v6DNS2,network.html,"text, escaped",as v6Gateway,maxlength 65; checked only if v6Enabled and v6DHCPServers is 0,network.html,from page source
+v6Enabled,network.html,checkbox,0 or 1,0 asks a confirmation,network.html,from page source
+v6Gateway,network.html,"text, escaped","empty or IPv6, not loopback or multicast (:: allowed); colons escaped",maxlength 65; as v6Addr,network.html,from page source
+v6Prefix,network.html,"text, escaped",empty or 1 to 128,maxlength 3; as v6Addr,network.html,from page source
+vfkEmptPartCreate,vflashcreatepartition.html,button,1,"last of vfkPartID,vfkPartLabel,vfkPartEmu,vfkPartSize",vflashcreatepartition.html,from page source
+vfkPartAttach,vflashmanagepartition.html,checkboxes,"bit mask, 2^(partition-1) summed, only the changed ones","one request per kind, trailing comma, in the order detach, read-only, read-write, attach; repeated with the same value while busy",vflashmanagepartition.html,from page source
+vfkPartDelete,vflashmanagepartition.html,button,partition number,not a mask,vflashmanagepartition.html,from page source
+vfkPartDetach,vflashmanagepartition.html,checkboxes,"bit mask, 2^(partition-1) summed, only the changed ones","one request per kind, trailing comma, in the order detach, read-only, read-write, attach; repeated with the same value while busy",vflashmanagepartition.html,from page source
+vfkPartEmu,vflashcreatepartition.html,select,option value,"2 floppy, 1 hard disk (empty partition); image: also 0 CD-ROM; third",vflashcreatepartition.html,from page source
+vfkPartFormat,vflashformatpartition.html,button,1,"last of vfkPartID,vfkPartFormatType; confirmation",vflashformatpartition.html,from page source
+vfkPartFormatType,vflashformatpartition.html,select,option value,"1 ext2, 2 ext3, 3 FAT16, 4 FAT32; only 4 for some partitions",vflashformatpartition.html,from page source
+vfkPartID,vflashcreatepartition.html vflashformatpartition.html,select,partition number,"1 to 16 (1 without the licence): a free one to create, an existing one to format; first in the request",vflashcreatepartition.html vflashformatpartition.html,from page source
+vfkPartLabel,vflashcreatepartition.html,"text, not escaped","letters and digits, upper-cased","maxlength 6, not empty; second in the request",vflashcreatepartition.html,from page source
+vfkPartReadOnly,vflashmanagepartition.html,checkboxes,"bit mask, 2^(partition-1) summed, only the changed ones","one request per kind, trailing comma, in the order detach, read-only, read-write, attach; repeated with the same value while busy",vflashmanagepartition.html,from page source
+vfkPartReadWrite,vflashmanagepartition.html,checkboxes,"bit mask, 2^(partition-1) summed, only the changed ones","one request per kind, trailing comma, in the order detach, read-only, read-write, attach; repeated with the same value while busy",vflashmanagepartition.html,from page source
+vfkPartSize,vflashcreatepartition.html,"text, not escaped","whole number of MB, 1 to 4096 (256 without the licence)",maxlength 30; fourth,vflashcreatepartition.html,from page source
+vfkSDEnable,vflash.html,checkbox,0 or 1,sent only if changed,vflash.html,from page source
+vfkSDInitialize,vflash.html,button,1,confirmation; greyed while the card is disabled,vflash.html,from page source
+vlan,network.html,checkbox,0 or 1,,network.html,from page source
+vlanID,network.html,"text, escaped","0 to 4095, decimal or 0x hexadecimal","maxlength 80; both VLAN numbers must be filled whenever the page is editable, even with vlan 0",network.html,from page source
+vlanPriority,network.html,"text, escaped",0 to 7,maxlength 80; as vlanID,network.html,from page source
+vmAttachStatus,vkvmconfig.html,select,option value,"0 detached, 1 attached, 2 auto-attach; a change reads again vfkEnable and asks a confirmation if it is not 0; with remote file share on, 0 is preceded by a separate request remoteFileshrAction:0; in QEMU: sent with its current value only",vkvmconfig.html,observed in QEMU
+vmBootOnce,firstboot.html,checkbox,0 or 1,checked and greyed for a vFlash partition; in QEMU: sent with its current value only,firstboot.html,observed in QEMU
+vmEncEnabled,vkvmconfig.html,checkbox,0 or 1,read back as 0/1 (the page also takes NONE or an empty answer as off),vkvmconfig.html,observed in QEMU
+vmFloppyEmul,vkvmconfig.html,checkbox,0 or 1,,vkvmconfig.html,observed in QEMU
+webEnabled,services.html,checkbox,0 or 1,in QEMU: sent with its current value only,services.html,observed in QEMU
+websslEncryption,services.html,select,option value,"0 auto, 1 128 bits or more, 2 168 bits or more, 3 256 bits or more; a change asks the same confirmation as the ports; in QEMU: sent with its current value only",services.html,observed in QEMU
+webTimeout,services.html,"text, escaped","60 to 10800 s, decimal or 0x hexadecimal",maxlength 6,services.html,observed in QEMU
+xGLBaseDN,ldapmgmt.html,"text, escaped",printable ASCII with spaces; required; trimmed,maxlength 254,ldapmgmt.html,observed in QEMU
+xGLBindDN,ldapmgmt.html,"text, escaped",printable ASCII with spaces; trimmed,maxlength 254,ldapmgmt.html,observed in QEMU
+xGLBindPwd,ldapmgmt.html,"password, escaped",printable ASCII with spaces; not trimmed,maxlength 254; the value read is sent back if untouched,ldapmgmt.html,observed in QEMU
+xGLCertValidationEnabled,ldapmgmt.html,checkbox,0 or 1,1 refused by the page without a directory CA certificate,ldapmgmt.html,observed in QEMU
+xGLGroup1Name,ldapmgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 1024; trimmed",alone in its request; at least one name,ldapmgmt.html,observed in QEMU
+xGLGroup1Priv,ldapmgmt.html,checkboxes,"decimal sum, as ADGroupNPriv",at least one named group whose role is not None,ldapmgmt.html,observed in QEMU
+xGLGroup2Name,ldapmgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 1024; trimmed",alone in its request; at least one name,ldapmgmt.html,observed in QEMU
+xGLGroup2Priv,ldapmgmt.html,checkboxes,"decimal sum, as ADGroupNPriv",at least one named group whose role is not None,ldapmgmt.html,observed in QEMU
+xGLGroup3Name,ldapmgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 1024; trimmed",alone in its request; at least one name,ldapmgmt.html,observed in QEMU
+xGLGroup3Priv,ldapmgmt.html,checkboxes,"decimal sum, as ADGroupNPriv",at least one named group whose role is not None,ldapmgmt.html,observed in QEMU
+xGLGroup4Name,ldapmgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 1024; trimmed",alone in its request; at least one name,ldapmgmt.html,observed in QEMU
+xGLGroup4Priv,ldapmgmt.html,checkboxes,"decimal sum, as ADGroupNPriv",at least one named group whose role is not None,ldapmgmt.html,observed in QEMU
+xGLGroup5Name,ldapmgmt.html,"text, escaped","printable ASCII, spaces allowed, at most 1024; trimmed",alone in its request; at least one name,ldapmgmt.html,observed in QEMU
+xGLGroup5Priv,ldapmgmt.html,checkboxes,"decimal sum, as ADGroupNPriv",at least one named group whose role is not None,ldapmgmt.html,observed in QEMU
+xGLGroupMem,ldapmgmt.html,"text, escaped",printable ASCII without space; trimmed,maxlength 254,ldapmgmt.html,observed in QEMU
+xGLNameSearchEnabled,ldapmgmt.html,checkbox,0 or 1,,ldapmgmt.html,observed in QEMU
+xGLSearchFilter,ldapmgmt.html,"text, escaped",printable ASCII with spaces; trimmed,maxlength 1024; alone in the second request,ldapmgmt.html,observed in QEMU
+xGLServer,ldapmgmt.html,"text, escaped","comma-separated servers, commas escaped; trimmed; required",maxlength 1024; alone in the first request,ldapmgmt.html,observed in QEMU
+xGLUserLogin,ldapmgmt.html,"text, escaped",printable ASCII without space; trimmed,maxlength 254,ldapmgmt.html,observed in QEMU
+xLDAPEnableMode,ldapmgmt.html,checkbox,never sent: the page only reads it,ldapmgmt.html sends LDAPEnableMode instead,ldapmgmt.html,not found
+upload:firmware,fwupdate.html,file,"multipart POST to /fwupload/fwupload.esp?ST1=token, field firmwareUpdate","then fwUpdateState, spfwInfo",fwupdate.html,from page source
+upload:usercert,usercertupload.html,file,"multipart POST to /upload/upload.esp?ST1=token, field userCertificate, hidden userId",,usercertupload.html,observed in QEMU
+upload:userca,usercacertupload.html,file,"multipart POST to /upload/upload.esp?ST1=token, field userCACertificate, hidden userId",,usercacertupload.html,observed in QEMU
+upload:sshkey,sshkeyupload.html,file or text,"multipart POST to /upload/sshkey_upload.esp?ST1=token, fields actionN (0 file, 1 text), file_usersshkeyN, text_usersshkeyN, hidden userId",N 1 to 4; at least one filled,sshkeyupload.html,observed in QEMU
+upload:adca,admgmt.html ldapmgmt.html,file,"multipart POST to /upload/upload.esp?ST1=token, field serverADCACertificate",,admgmt.html ldapmgmt.html,observed in QEMU
+upload:keytab,admgmt.html,file,"multipart POST to /upload/upload.esp?ST1=token, field krbKeytab",,admgmt.html,observed in QEMU
+upload:sslcert,sslcertupload.html,file,"multipart POST to /upload/upload.esp?ST1=token, field serverSSLCertificate, hidden CertType 2",,sslcertupload.html,observed in QEMU
+upload:vflash,vflashcreatepartitionfromimage.html,file,"multipart POST to /vfkupload/vfkupload.vfk?ST1=token, fields indexList, labelName, emuTypeList, fileName","label as vfkPartLabel; emulation 0 CD-ROM, 1 hard disk, 2 floppy",vflashcreatepartitionfromimage.html,from page source
+upload:vflashdownload,vflashdownloadpartition.html,link,GET /vfkdownload/LABEL.iso or .img?dldIndex=partition,.iso for a CD-ROM partition,vflashdownloadpartition.html,from page source
+pm_str_email_server_address,lpefemail.html,"text, escaped",no check in the page,maxlength 50; first in the request,lpefemail.html,observed in QEMU
+remoteSyslogPort,remoteSyslog.html,"text, escaped","1 to 65535, decimal, 0x hexadecimal or octal; sent as typed",maxlength 10; must differ from the other ports,remoteSyslog.html,observed in QEMU
+sshPort,services.html,"text, escaped","1 to 65535; decimal, 0x hexadecimal or octal (leading 0); sent as typed",maxlength 6; must differ from the other ports; in QEMU: sent with its current value only,services.html,observed in QEMU
+telnetPort,services.html,"text, escaped","1 to 65535; decimal, 0x hexadecimal or octal (leading 0); sent as typed",maxlength 6; must differ from the other ports,services.html,observed in QEMU
+webHTTPPort,services.html,"text, escaped",as sshPort,maxlength 6; must differ from the other ports; a change asks a confirmation and ends the session; in QEMU: sent with its current value only,services.html,observed in QEMU
+webHTTPSPort,services.html,"text, escaped",as sshPort,maxlength 6; must differ from the other ports; a change asks a confirmation and ends the session; in QEMU: sent with its current value only,services.html,observed in QEMU
+xGLServerPort,ldapmgmt.html,"text, escaped",1 to 65535; 0x hexadecimal or octal is converted to decimal,maxlength 254,ldapmgmt.html,observed in QEMU

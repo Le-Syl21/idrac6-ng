@@ -1,0 +1,77 @@
+From 590d8c262c81c54601efe9a3b492154cedd6bb5a Mon Sep 17 00:00:00 2001
+Date: Thu, 3 Dec 2026 22:23:35 +0000
+Subject: [PATCH 35/43] dpkg: fix field handling in write_status_file()
+ (backported d5cc94063)
+
+---
+ archival/dpkg.c | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/archival/dpkg.c b/archival/dpkg.c
+index 36e87d773..2c101e089 100644
+--- a/archival/dpkg.c
++++ b/archival/dpkg.c
+@@ -815,7 +815,6 @@ static void write_status_file(deb_file_t **deb_file)
+ 	FILE *old_status_file = xfopen_for_read("/var/lib/dpkg/status");
+ 	FILE *new_status_file = xfopen_for_write("/var/lib/dpkg/status.udeb");
+ 	char *control_buffer;
+-	int field_start = 0;
+ 	int status_num;
+ 	int i;
+ 
+@@ -825,23 +824,20 @@ static void write_status_file(deb_file_t **deb_file)
+ 		char *status_from_file;
+ 		char *tmp_string;
+ 		int write_flag;
+-//FIXME: "int field_start = 0;" should be _here_, right?
+ 
+ 		tmp_string = strstr(control_buffer, "Package:");
+ 		if (tmp_string == NULL) {
+ 			free(control_buffer);
+ 			continue;
+ 		}
+-		tmp_string += 8;
+-		tmp_string += strspn(tmp_string, " \n\t");
++		tmp_string = skip_whitespace(tmp_string + 8);
+ 		package_name = xstrndup(tmp_string, strcspn(tmp_string, "\n"));
+ 
+ 		write_flag = FALSE;
+ 		status_from_file = NULL;
+ 		tmp_string = strstr(control_buffer, "Status:");
+ 		if (tmp_string != NULL) {
+-			tmp_string += 7;
+-			tmp_string += strspn(tmp_string, " \n\t");
++			tmp_string = skip_whitespace(tmp_string + 7);
+ 			status_from_file = xstrndup(tmp_string, strcspn(tmp_string, "\n"));
+ 		}
+ 
+@@ -878,6 +874,8 @@ static void write_status_file(deb_file_t **deb_file)
+ 					}
+ 				}
+ 				else if (strcmp("not-installed", name_hashtable[state_status]) == 0) {
++					int field_start = 0;
++
+ 					/* Only write the Package, Status, Priority and Section lines */
+ 					fprintf(new_status_file, "Package: %s\n", package_name);
+ 					fprintf(new_status_file, "Status: %s\n", status_from_hashtable);
+@@ -886,6 +884,8 @@ static void write_status_file(deb_file_t **deb_file)
+ 						char *field_name;
+ 						char *field_value;
+ 						field_start += read_package_field(&control_buffer[field_start], &field_name, &field_value);
++//FIXME: the questionable ": VALUE" lines (empty NAME)
++//probably should not stop parsing of the entire file?
+ 						if (field_name == NULL) {
+ 							break;
+ 						}
+@@ -901,6 +901,8 @@ static void write_status_file(deb_file_t **deb_file)
+ 					fputs("\n", new_status_file);
+ 				}
+ 				else if (strcmp("config-files", name_hashtable[state_status]) == 0) {
++					int field_start = 0;
++
+ 					/* only change the status line */
+ 					while (control_buffer[field_start]) {
+ 						char *field_name;
+-- 
+2.43.0
+

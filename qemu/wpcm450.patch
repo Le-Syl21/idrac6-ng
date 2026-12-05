@@ -1,0 +1,948 @@
+diff --git a/hw/arm/wpcm450.c b/hw/arm/wpcm450.c
+index 1db248f..bdc4744 100644
+--- a/hw/arm/wpcm450.c
++++ b/hw/arm/wpcm450.c
+@@ -18,6 +18,10 @@
+ 
+ #include "hw/arm/boot.h"
+ #include "hw/arm/wpcm450.h"
++#include "hw/misc/wpcm450_fiu.h"
++#include "hw/misc/wpcm450_usbd.h"
++#include "sysemu/blockdev.h"
++#include "hw/qdev-properties-system.h"
+ #include "hw/char/serial.h"
+ #include "hw/loader.h"
+ #include "hw/misc/unimp.h"
+@@ -588,6 +592,14 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+     /* CPLD (CPLD). Cannot fail. */
+     sysbus_realize(SYS_BUS_DEVICE(&s->cpld), &error_abort);
+     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cpld), 0, WPCM450_CPLD_BA);
++    {
++        /* Dell's software uses the uncached window at 0x44000000 */
++        MemoryRegion *a = g_new(MemoryRegion, 1);
++
++        memory_region_init_alias(a, NULL, "cpld-window", get_system_memory(),
++                                 WPCM450_CPLD_BA, 0x1000);
++        memory_region_add_subregion(get_system_memory(), 0x44000000, a);
++    }
+ 
+     /* Shared Memory Core Control Register (SMC). Cannot fail. */
+     sysbus_realize(SYS_BUS_DEVICE(&s->smc), &error_abort);
+@@ -596,6 +608,22 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+     /* Advanced Interrupt Controller (AIC). Cannot fail. */
+     sysbus_realize(SYS_BUS_DEVICE(&s->aic), &error_abort);
+     sysbus_mmio_map(SYS_BUS_DEVICE(&s->aic), 0, WPCM450_AIC_BA);
++    sysbus_connect_irq(SYS_BUS_DEVICE(&s->aic), 0,
++                       qdev_get_gpio_in(DEVICE(&s->cpu[0]), ARM_CPU_IRQ));
++    /* Whatever is not modelled reads as zero instead of aborting */
++    create_unimplemented_device("wpcm450.ahb", 0xb0000000, 1 * MiB);
++    create_unimplemented_device("wpcm450.apb", 0xb8000000, 1 * MiB);
++    create_unimplemented_device("wpcm450.xbus", 0xc0000000, 128 * MiB);
++    create_unimplemented_device("wpcm450.xbus-u", 0x42000000, 96 * MiB);
++    create_unimplemented_device("wpcm450.shm", 0xc8000000, 64 * KiB);
++
++    /* SPI NOR flash and its controller */
++    wpcm450_fiu_create(0xc8000000, 0x40000000);
++
++    /* USB device controllers: high speed (virtual media), full speed (keyboard and mouse) */
++    wpcm450_usbd_create(0xb0005000);
++    wpcm450_usbd_create(0xb0006000);
++#define AIC_IN(n) qdev_get_gpio_in(DEVICE(&s->aic), (n))
+ 
+     /* Timer Modules (TIM). Cannot fail. */
+     sbd = SYS_BUS_DEVICE(&s->tim);
+@@ -610,6 +638,13 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+ 
+     sysbus_realize(sbd, &error_abort);
+     sysbus_mmio_map(sbd, 0, WPCM450_TMR_BA);
++    /* Timers 2 to 4 share source 14; each needs its own input line. */
++    sysbus_connect_irq(sbd, 0, AIC_IN(12));
++    sysbus_connect_irq(sbd, 1, AIC_IN(13));
++    sysbus_connect_irq(sbd, 2, AIC_IN(14));
++    sysbus_connect_irq(sbd, 3, AIC_IN(32));
++    sysbus_connect_irq(sbd, 4, AIC_IN(33));
++    sysbus_connect_irq(sbd, 5, AIC_IN(1));  /* watchdog */
+ 
+ #ifdef IGNORE
+     first_irq = NPCM7XX_TIMER0_IRQ + i * NPCM7XX_TIMERS_PER_CTRL;
+@@ -628,10 +663,30 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+             qdev_get_gpio_in_named(DEVICE(&s->clk),
+                     NPCM7XX_WATCHDOG_RESET_GPIO_IN, 0));
+ 
++    /* SD host controller, the iDRAC6's storage: -drive if=sd */
++    {
++        DeviceState *sdhci = qdev_new("generic-sdhci");
++        DriveInfo *di = drive_get_next(IF_SD);
++
++        qdev_prop_set_uint8(sdhci, "sd-spec-version", 2);
++        qdev_prop_set_uint64(sdhci, "capareg", 0x01e934b4);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(sdhci), &error_fatal);
++        sysbus_mmio_map(SYS_BUS_DEVICE(sdhci), 0, 0xb0007000);
++        /* through GPIO event 7, as Dell's driver expects */
++        sysbus_connect_irq(SYS_BUS_DEVICE(sdhci), 0,
++                           qdev_get_gpio_in_named(DEVICE(&s->gpio), "event", 7));
++        if (di) {
++            DeviceState *card = qdev_new("sd-card");
++
++            qdev_prop_set_drive_err(card, "drive", blk_by_legacy_dinfo(di), &error_fatal);
++            qdev_realize_and_unref(card, qdev_get_child_bus(sdhci, "sd-bus"), &error_fatal);
++        }
++    }
++
+     /* UART0..1 (16550 compatible) */
+     for (i = 0; i < ARRAY_SIZE(wpcm450_uart_addr); i++) {
+         serial_mm_init(get_system_memory(), wpcm450_uart_addr[i], 2,
+-                       NULL, 115200,
++                       AIC_IN(7 + i), 115200,
+                        serial_hd(i), DEVICE_LITTLE_ENDIAN);
+     }
+ 
+@@ -654,6 +709,7 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+                                 npcm7xx_gpio[i].reset_odsc, &error_abort);*/
+     sysbus_realize(SYS_BUS_DEVICE(&s->gpio), &error_abort);
+     sysbus_mmio_map(SYS_BUS_DEVICE(&s->gpio), 0, WPCM450_GPIO_BA);
++    sysbus_connect_irq(SYS_BUS_DEVICE(&s->gpio), 0, AIC_IN(3));
+     /*sysbus_connect_irq(SYS_BUS_DEVICE(obj), 0,
+                         npcm7xx_irq(s, NPCM7XX_GPIO0_IRQ + i));*/
+ 
+@@ -696,7 +752,10 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+         qdev_connect_clock_in(DEVICE(&s->pwm[i]), "clock", qdev_get_clock_out(
+                     DEVICE(&s->clk), "apb3-clock"));
+         sysbus_realize(sbd, &error_abort);
+-        sysbus_mmio_map(sbd, 0, wpcm450_pwm_addr[i]);
++        /* the WPCM450 has one PWM block; the second address is the KCS interface */
++        if (i == 0) {
++            sysbus_mmio_map(sbd, 0, wpcm450_pwm_addr[i]);
++        }
+         //sysbus_connect_irq(sbd, i, npcm7xx_irq(s, NPCM7XX_PWM0_IRQ + i));
+     }
+ 
+@@ -739,6 +798,8 @@ static void wpcm450_realize(DeviceState *dev, Error **errp)
+          */
+         sysbus_realize(sbd, &error_abort);
+         sysbus_mmio_map(sbd, 0, wpcm450_emc_addr[i]);
++        sysbus_connect_irq(sbd, 0, AIC_IN(16 + 2 * i)); /* TX */
++        sysbus_connect_irq(sbd, 1, AIC_IN(15 + 2 * i)); /* RX */
+ #ifdef IGNORE
+         int tx_irq = i == 0 ? NPCM7XX_EMC1TX_IRQ : NPCM7XX_EMC2TX_IRQ;
+         int rx_irq = i == 0 ? NPCM7XX_EMC1RX_IRQ : NPCM7XX_EMC2RX_IRQ;
+diff --git a/hw/gpio/wpcm450_gpio.c b/hw/gpio/wpcm450_gpio.c
+index 258681e..8ce90de 100644
+--- a/hw/gpio/wpcm450_gpio.c
++++ b/hw/gpio/wpcm450_gpio.c
+@@ -11,11 +11,28 @@
+ #include "qemu/osdep.h"
+ 
+ #include "hw/gpio/wpcm450_gpio.h"
++#include "hw/irq.h"
++#include "qemu/bitops.h"
+ #include "migration/vmstate.h"
+ #include "qapi/error.h"
+ #include "qemu/module.h"
+ #include "qemu/log.h"
+ 
++/* Events: level inputs latched in the status register (0x10), enabled by 0x0c. */
++static void wpcm450_gpio_update(WPCM450GPIOState *s)
++{
++    s->regs[4] |= s->event_level;
++    qemu_set_irq(s->irq, (s->regs[4] & s->regs[3]) != 0);
++}
++
++static void wpcm450_gpio_event(void *opaque, int n, int level)
++{
++    WPCM450GPIOState *s = opaque;
++
++    s->event_level = deposit32(s->event_level, n, 1, !!level);
++    wpcm450_gpio_update(s);
++}
++
+ static uint64_t wpcm450_gpio_mem_read(void *opaque, hwaddr offset,
+                                     unsigned size)
+ {
+@@ -29,9 +46,6 @@ static uint64_t wpcm450_gpio_mem_read(void *opaque, hwaddr offset,
+         return 0;
+     }
+ 
+-    qemu_log_mask(LOG_UNIMP,
+-                    "%s: register @ 0x%04" HWADDR_PRIx " is unimplemented\n",
+-                    __func__, offset);
+ 
+     return s->regs[reg];
+ }
+@@ -49,9 +63,6 @@ static void wpcm450_gpio_mem_write(void *opaque, hwaddr offset,
+         return;
+     }
+ 
+-    qemu_log_mask(LOG_UNIMP,
+-                    "%s: register @ 0x%04" HWADDR_PRIx " is unimplemented\n",
+-                    __func__, offset);
+ 
+     /*switch(reg) {
+         case WPCM450_GCR_PDID:
+@@ -62,7 +73,14 @@ static void wpcm450_gpio_mem_write(void *opaque, hwaddr offset,
+             return;
+     }*/
+ 
++    if (offset == 0x10) {
++        /* event status: write one to clear */
++        s->regs[reg] &= ~value;
++        wpcm450_gpio_update(s);
++        return;
++    }
+     s->regs[reg] = value;
++    wpcm450_gpio_update(s);
+ }
+ 
+ static const MemoryRegionOps wpcm450_gpio_ops = {
+@@ -80,6 +98,8 @@ static void wpcm450_gpio_init(Object *obj)
+     memory_region_init_io(&s->iomem, OBJECT(s), &wpcm450_gpio_ops, s,
+                           TYPE_WPCM450_GPIO, 0xa4);
+     sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++    qdev_init_gpio_in_named(DEVICE(obj), wpcm450_gpio_event, "event", 16);
+ }
+ 
+ static VMStateDescription vmstate_wpcm450_gpio_regs = {
+diff --git a/hw/intc/wpcm450_aic.c b/hw/intc/wpcm450_aic.c
+index d0c51f1..617b6ae 100644
+--- a/hw/intc/wpcm450_aic.c
++++ b/hw/intc/wpcm450_aic.c
+@@ -1,229 +1,150 @@
+ /*
+  * WPCM450 Advanced Interrupt Controller.
+  *
+- * Copyright (c) 2006 Openedhand Ltd.
+- * Copyright (c) 2006 Thorsten Zitterell
+- * Written by Andrzej Zaborowski <balrog@zabor.org>
++ * Registers as Dell's GPL kernel uses them (arch/arm/mach-wpcm450/irq.c, regs-irq.h): level
++ * inputs, one mask, the lowest pending source wins. Priorities, FIQ and edges are not modelled.
+  *
+  * This code is licensed under the GPL.
+  */
+ 
+ #include "qemu/osdep.h"
+-#include "qapi/error.h"
+ #include "qemu/module.h"
+ #include "qemu/log.h"
+-#include "hw/arm/pxa.h"
++#include "qemu/host-utils.h"
++#include "hw/irq.h"
+ #include "hw/sysbus.h"
+ #include "migration/vmstate.h"
+-#include "qom/object.h"
+ #include "hw/intc/wpcm450_aic.h"
+ 
+-#define ICIP	0x00	/* Interrupt Controller IRQ Pending register */
+-#define ICMR	0x04	/* Interrupt Controller Mask register */
+-#define ICLR	0x08	/* Interrupt Controller Level register */
+-#define ICFP	0x0c	/* Interrupt Controller FIQ Pending register */
+-#define ICPR	0x10	/* Interrupt Controller Pending register */
+-#define ICCR	0x14	/* Interrupt Controller Control register */
+-#define ICHP	0x18	/* Interrupt Controller Highest Priority register */
+-#define IPR0	0x1c	/* Interrupt Controller Priority register 0 */
+-#define IPR31	0x98	/* Interrupt Controller Priority register 31 */
+-#define ICIP2	0x9c	/* Interrupt Controller IRQ Pending register 2 */
+-#define ICMR2	0xa0	/* Interrupt Controller Mask register 2 */
+-#define ICLR2	0xa4	/* Interrupt Controller Level register 2 */
+-#define ICFP2	0xa8	/* Interrupt Controller FIQ Pending register 2 */
+-#define ICPR2	0xac	/* Interrupt Controller Pending register 2 */
+-#define IPR32	0xb0	/* Interrupt Controller Priority register 32 */
+-#define IPR39	0xcc	/* Interrupt Controller Priority register 39 */
++#define AIC_IRSR    0x100   /* raw status */
++#define AIC_IASR    0x104   /* active status */
++#define AIC_ISR     0x108   /* masked status */
++#define AIC_IPER    0x10c   /* source number * 4 */
++#define AIC_ISNR    0x110   /* source number */
++#define AIC_IMR     0x114   /* mask */
++#define AIC_OISR    0x118   /* output status */
++#define AIC_MECR    0x120   /* mask enable */
++#define AIC_MDCR    0x124   /* mask disable */
++#define AIC_SSCR    0x128   /* software set */
++#define AIC_SCCR    0x12c   /* software clear */
++#define AIC_EOSCR   0x130   /* end of service */
++
++static uint32_t raw(WPCM450AICState *s)
++{
++    return s->level[0] | s->soft | (s->level[1] & 3 ? 1u << 14 : 0);
++}
+ 
+ static void wpcm450_aic_update(WPCM450AICState *s)
+ {
+-    /*qemu_set_irq(s->parent_fiq, irq);
+-    qemu_set_irq(s->parent_fiq, irq);*/
++    qemu_set_irq(s->irq, (raw(s) & s->mask) != 0);
+ }
+ 
+-/* Note: Here level means state of the signal on a pin, not
+- * IRQ/FIQ distinction as in PXA Developer Manual.  */
+ static void wpcm450_aic_set_irq(void *opaque, int irq, int level)
+ {
+-    WPCM450AICState *s = (WPCM450AICState *) opaque;
+-#ifdef IGNORE
+-    int int_set = (irq >= 32);
+-    irq &= 31;
+-
+-    if (level)
+-        s->int_pending[int_set] |= 1 << irq;
+-    else
+-        s->int_pending[int_set] &= ~(1 << irq);
++    WPCM450AICState *s = opaque;
+ 
+-    pxa2xx_pic_update(opaque);
+-#endif
+-
+-    wpcm450_aic_update(s);
+-}
+-
+-#ifdef IGNORE
+-static inline uint32_t pxa2xx_pic_highest(WPCM450AICState *s) {
+-    int i, int_set, irq;
+-    uint32_t bit, mask[2];
+-    uint32_t ichp = 0x003f003f;	/* Both IDs invalid */
+-
+-    mask[0] = s->int_pending[0] & s->int_enabled[0];
+-    mask[1] = s->int_pending[1] & s->int_enabled[1];
+-
+-    for (i = PXA2XX_PIC_SRCS - 1; i >= 0; i --) {
+-        irq = s->priority[i] & 0x3f;
+-        if ((s->priority[i] & (1U << 31)) && irq < PXA2XX_PIC_SRCS) {
+-            /* Source peripheral ID is valid.  */
+-            bit = 1 << (irq & 31);
+-            int_set = (irq >= 32);
+-
+-            if (mask[int_set] & bit & s->is_fiq[int_set]) {
+-                /* FIQ asserted */
+-                ichp &= 0xffff0000;
+-                ichp |= (1 << 15) | irq;
+-            }
+-
+-            if (mask[int_set] & bit & ~s->is_fiq[int_set]) {
+-                /* IRQ asserted */
+-                ichp &= 0x0000ffff;
+-                ichp |= (1U << 31) | (irq << 16);
+-            }
+-        }
++    if (level) {
++        s->level[irq / 32] |= 1u << (irq % 32);
++    } else {
++        s->level[irq / 32] &= ~(1u << (irq % 32));
+     }
+-
+-    return ichp;
++    wpcm450_aic_update(s);
+ }
+-#endif
+ 
+-static uint64_t wpcm450_aic_mem_read(void *opaque, hwaddr offset,
+-                                    unsigned size)
++static uint64_t wpcm450_aic_read(void *opaque, hwaddr offset, unsigned size)
+ {
+-#ifdef IGNORE
+-    WPCM450AICState *s = (WPCM450AICState *) opaque;
++    WPCM450AICState *s = opaque;
++    uint32_t active = raw(s) & s->mask;
++    uint32_t src = active ? ctz32(active) : 0;
+ 
+     switch (offset) {
+-    case ICIP:	/* IRQ Pending register */
+-        return s->int_pending[0] & ~s->is_fiq[0] & s->int_enabled[0];
+-    case ICIP2:	/* IRQ Pending register 2 */
+-        return s->int_pending[1] & ~s->is_fiq[1] & s->int_enabled[1];
+-    case ICMR:	/* Mask register */
+-        return s->int_enabled[0];
+-    case ICMR2:	/* Mask register 2 */
+-        return s->int_enabled[1];
+-    case ICLR:	/* Level register */
+-        return s->is_fiq[0];
+-    case ICLR2:	/* Level register 2 */
+-        return s->is_fiq[1];
+-    case ICCR:	/* Idle mask */
+-        return (s->int_idle == 0);
+-    case ICFP:	/* FIQ Pending register */
+-        return s->int_pending[0] & s->is_fiq[0] & s->int_enabled[0];
+-    case ICFP2:	/* FIQ Pending register 2 */
+-        return s->int_pending[1] & s->is_fiq[1] & s->int_enabled[1];
+-    case ICPR:	/* Pending register */
+-        return s->int_pending[0];
+-    case ICPR2:	/* Pending register 2 */
+-        return s->int_pending[1];
+-    case IPR0  ... IPR31:
+-        return s->priority[0  + ((offset - IPR0 ) >> 2)];
+-    case IPR32 ... IPR39:
+-        return s->priority[32 + ((offset - IPR32) >> 2)];
+-    case ICHP:	/* Highest Priority register */
+-        return pxa2xx_pic_highest(s);
++    case 0x00 ... 0x7c:
++        return s->scr[offset / 4];
++    case AIC_IRSR:
++    case AIC_IASR:
++        return raw(s);
++    case AIC_ISR:
++        return active;
++    case AIC_IPER:
++        return src << 2;
++    case AIC_ISNR:
++        return src;
++    case AIC_IMR:
++        return s->mask;
++    case AIC_OISR:
++        return active ? 2 : 0;
+     default:
+-        qemu_log_mask(LOG_GUEST_ERROR,
+-                      "wpcm450_aic_mem_read: bad register offset 0x%" HWADDR_PRIx
+-                      "\n", offset);
++        qemu_log_mask(LOG_UNIMP, "%s: 0x%03" HWADDR_PRIx "\n", __func__, offset);
+         return 0;
+     }
+-#endif
+-    qemu_log_mask(LOG_UNIMP,
+-                    "%s: register @ 0x%04" HWADDR_PRIx " is unimplemented\n",
+-                    __func__, offset);
+-
+-    return 0;
+ }
+ 
+-static void wpcm450_aic_mem_write(void *opaque, hwaddr offset,
+-                                    uint64_t value, unsigned size)
++static void wpcm450_aic_write(void *opaque, hwaddr offset, uint64_t value, unsigned size)
+ {
+-    WPCM450AICState *s = (WPCM450AICState *) opaque;
++    WPCM450AICState *s = opaque;
+ 
+-#ifdef IGNORE
+     switch (offset) {
+-    case ICMR:	/* Mask register */
+-        s->int_enabled[0] = value;
+-        break;
+-    case ICMR2:	/* Mask register 2 */
+-        s->int_enabled[1] = value;
++    case 0x00 ... 0x7c:
++        s->scr[offset / 4] = value;
+         break;
+-    case ICLR:	/* Level register */
+-        s->is_fiq[0] = value;
++    case AIC_MECR:
++        s->mask |= value;
+         break;
+-    case ICLR2:	/* Level register 2 */
+-        s->is_fiq[1] = value;
++    case AIC_MDCR:
++        s->mask &= ~value;
+         break;
+-    case ICCR:	/* Idle mask */
+-        s->int_idle = (value & 1) ? 0 : ~0;
++    case AIC_SSCR:
++        s->soft |= value;
+         break;
+-    case IPR0  ... IPR31:
+-        s->priority[0  + ((offset - IPR0 ) >> 2)] = value & 0x8000003f;
++    case AIC_SCCR:
++        s->soft &= ~value;
+         break;
+-    case IPR32 ... IPR39:
+-        s->priority[32 + ((offset - IPR32) >> 2)] = value & 0x8000003f;
++    case AIC_EOSCR:
+         break;
+     default:
+-        qemu_log_mask(LOG_GUEST_ERROR,
+-                      "wpcm450_aic_mem_write: bad register offset 0x%"
+-                      HWADDR_PRIx "\n", offset);
+-        return;
++        qemu_log_mask(LOG_UNIMP, "%s: 0x%03" HWADDR_PRIx "\n", __func__, offset);
+     }
+-#endif
+-
+-    qemu_log_mask(LOG_UNIMP,
+-                    "%s: register @ 0x%04" HWADDR_PRIx " is unimplemented\n",
+-                    __func__, offset);
+-
+     wpcm450_aic_update(s);
+ }
+ 
+ static const MemoryRegionOps wpcm450_aic_ops = {
+-    .read = wpcm450_aic_mem_read,
+-    .write = wpcm450_aic_mem_write,
+-    .endianness = DEVICE_NATIVE_ENDIAN,
++    .read = wpcm450_aic_read,
++    .write = wpcm450_aic_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
+ };
+ 
+ static void wpcm450_aic_init(Object *obj)
+ {
+     WPCM450AICState *s = WPCM450_AIC(obj);
+     SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
+-    DeviceState *dev = DEVICE(obj);
+ 
+-    s->int_pending[0] = 0;
+-    s->int_pending[1] = 0;
+-    s->int_enabled[0] = 0;
+-    s->int_enabled[1] = 0;
+-    s->is_fiq[0] = 0;
+-    s->is_fiq[1] = 0;
++    qdev_init_gpio_in(DEVICE(obj), wpcm450_aic_set_irq, WPCM450_AIC_SRCS);
++    memory_region_init_io(&s->iomem, obj, &wpcm450_aic_ops, s, TYPE_WPCM450_AIC, 0x1000);
++    sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++}
+ 
+-    qdev_init_gpio_in(dev, wpcm450_aic_set_irq, PXA2XX_PIC_SRCS);
++static void wpcm450_aic_reset(DeviceState *dev)
++{
++    WPCM450AICState *s = WPCM450_AIC(dev);
+ 
+-    /* Enable IC memory-mapped registers access.  */
+-    memory_region_init_io(&s->iomem, OBJECT(s), &wpcm450_aic_ops, s,
+-                          TYPE_WPCM450_AIC, 0x134);
+-    sysbus_init_mmio(sbd, &s->iomem);
++    s->mask = 0;
++    s->soft = 0;
++    memset(s->scr, 0, sizeof(s->scr));
++    wpcm450_aic_update(s);
+ }
+ 
+-static VMStateDescription vmstate_wpcm450_aic_regs = {
++static const VMStateDescription vmstate_wpcm450_aic = {
+     .name = "wpcm450-aic",
+-    .version_id = 0,
+-    .minimum_version_id = 0,
++    .version_id = 1,
++    .minimum_version_id = 1,
+     .fields = (VMStateField[]) {
+-        VMSTATE_UINT32_ARRAY(int_enabled, WPCM450AICState, 2),
+-        VMSTATE_UINT32_ARRAY(int_pending, WPCM450AICState, 2),
+-        VMSTATE_UINT32_ARRAY(is_fiq, WPCM450AICState, 2),
+-        VMSTATE_UINT32(int_idle, WPCM450AICState),
+-        VMSTATE_UINT32_ARRAY(priority, WPCM450AICState, PXA2XX_PIC_SRCS),
++        VMSTATE_UINT32(mask, WPCM450AICState),
++        VMSTATE_UINT32(soft, WPCM450AICState),
++        VMSTATE_UINT32_ARRAY(level, WPCM450AICState, 2),
++        VMSTATE_UINT32_ARRAY(scr, WPCM450AICState, 32),
+         VMSTATE_END_OF_LIST(),
+     },
+ };
+@@ -233,7 +154,8 @@ static void wpcm450_aic_class_init(ObjectClass *klass, void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+ 
+     dc->desc = "WPCM450 AIC";
+-    dc->vmsd = &vmstate_wpcm450_aic_regs;
++    dc->vmsd = &vmstate_wpcm450_aic;
++    dc->reset = wpcm450_aic_reset;
+ }
+ 
+ static const TypeInfo wpcm450_aic_info = {
+@@ -249,4 +171,4 @@ static void wpcm450_aic_register_types(void)
+     type_register_static(&wpcm450_aic_info);
+ }
+ 
+-type_init(wpcm450_aic_register_types)
+\ No newline at end of file
++type_init(wpcm450_aic_register_types)
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 5e5e488..52734f3 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -66,6 +66,8 @@ softmmu_ss.add(when: 'CONFIG_NPCM7XX', if_true: files(
+ ))
+ softmmu_ss.add(when: 'CONFIG_WPCM450', if_true: files(
+   'wpcm450_gcr.c',
++  'wpcm450_fiu.c',
++  'wpcm450_usbd.c',
+   'wpcm450_cpld.c'
+ ))
+ softmmu_ss.add(when: 'CONFIG_OMAP', if_true: files(
+diff --git a/hw/misc/wpcm450_cpld.c b/hw/misc/wpcm450_cpld.c
+index b57a13b..994f25c 100644
+--- a/hw/misc/wpcm450_cpld.c
++++ b/hw/misc/wpcm450_cpld.c
+@@ -82,7 +82,7 @@ static uint64_t wpcm450_cpld_mem_read(void *opaque, hwaddr offset,
+     uint8_t byte = 0xff;
+ 
+     uint8_t platform_id = WPCM450_PLATFORM_ID_THIDWICK;
+-    bool amea_present = false;
++    bool amea_present = true; /* Enterprise card */
+ 
+     switch(offset) {
+         case PLATFORM_ID:
+diff --git a/hw/misc/wpcm450_fiu.c b/hw/misc/wpcm450_fiu.c
+new file mode 100644
+index 0000000..fc0e482
+--- /dev/null
++++ b/hw/misc/wpcm450_fiu.c
+@@ -0,0 +1,140 @@
++/*
++ * WPCM450 Flash Interface Unit: the user mode access (UMA) registers Dell's GPL driver
++ * (drivers/mtd/aess_mtddrv_spinor.c) uses, with one 16 MiB MX25L128 behind them.
++ *
++ * This code is licensed under the GPL.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/units.h"
++#include "qapi/error.h"
++#include "exec/address-spaces.h"
++#include "hw/misc/wpcm450_fiu.h"
++
++#define NOR_SIZE    (16 * MiB)
++#define UMA_CODE    0x16
++#define UMA_AB0     0x17
++#define UMA_AB1     0x18
++#define UMA_AB2     0x19
++#define UMA_DB0     0x1a
++#define UMA_CTS     0x1e
++#define UMA_ECTS    0x1f
++
++typedef struct {
++    MemoryRegion io, nor;
++    uint8_t *mem;
++    uint8_t r[0x100];
++    bool programming;
++    uint32_t addr;
++} FIU;
++
++static void program(FIU *s, uint8_t v)
++{
++    s->mem[s->addr] &= v;
++    /* a page program wraps within its 256 bytes */
++    s->addr = (s->addr & ~0xffu) | ((s->addr + 1) & 0xff);
++}
++
++static void execute(FIU *s)
++{
++    uint8_t cts = s->r[UMA_CTS], code = s->r[UMA_CODE];
++    int n = cts & 7, i;
++    bool addressed = cts & 8, write = cts & 0x10, held = (s->r[UMA_ECTS] & 0xf) != 0xf;
++    uint32_t a = (s->r[UMA_AB2] << 16 | s->r[UMA_AB1] << 8 | s->r[UMA_AB0]) & (NOR_SIZE - 1);
++    static const uint8_t id[4] = { 0xc2, 0x20, 0x18, 0 };
++    /* only device 0 exists */
++    bool here = ((cts >> 5) & 3) == 0;
++
++    if (n > 4) {
++        n = 4;
++    }
++    if (!write) {
++        for (i = 0; i < n; i++) {
++            uint8_t v = 0xff;
++
++            if (here) {
++                v = code == 0x9f ? id[i] : code == 0x05 ? 0
++                    : code == 0x03 ? s->mem[(a + i) & (NOR_SIZE - 1)] : 0xff;
++            }
++            s->r[UMA_DB0 + i] = v;
++        }
++        return;
++    }
++    if (!here) {
++        return;
++    }
++    if (held && s->programming) {
++        /* chip select still low: everything is data */
++        program(s, code);
++        if (addressed) {
++            program(s, s->r[UMA_AB2]);
++            program(s, s->r[UMA_AB1]);
++            program(s, s->r[UMA_AB0]);
++        }
++        for (i = 0; i < n; i++) {
++            program(s, s->r[UMA_DB0 + i]);
++        }
++        return;
++    }
++    if (code == 0x02) {
++        s->addr = a;
++        for (i = 0; i < n; i++) {
++            program(s, s->r[UMA_DB0 + i]);
++        }
++        s->programming = held;
++    } else if (code == 0xd8) {
++        memset(s->mem + (a & ~0xffffu), 0xff, 64 * KiB);
++    }
++}
++
++static uint64_t fiu_read(void *opaque, hwaddr o, unsigned size)
++{
++    FIU *s = opaque;
++
++    return s->r[o];
++}
++
++static void fiu_write(void *opaque, hwaddr o, uint64_t v, unsigned size)
++{
++    FIU *s = opaque;
++
++    s->r[o] = v;
++    if (o == UMA_CTS && (v & 0x80)) {
++        execute(s);
++        s->r[o] &= 0x7f;
++    }
++    if (o == UMA_ECTS && (v & 0xf) == 0xf) {
++        s->programming = false;
++    }
++}
++
++static const MemoryRegionOps fiu_ops = {
++    .read = fiu_read,
++    .write = fiu_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 1,
++    .valid.max_access_size = 4,
++    .impl.min_access_size = 1,
++    .impl.max_access_size = 1,
++};
++
++void wpcm450_fiu_create(hwaddr regs, hwaddr window)
++{
++    FIU *s = g_new0(FIU, 1);
++    const char *file = getenv("WPCM450_NOR");
++
++    if (file) {
++        /* a 16 MiB file, kept from one run to the next */
++        memory_region_init_ram_from_file(&s->nor, NULL, "spi-nor", NOR_SIZE, 0, RAM_SHARED,
++                                         file, false, &error_fatal);
++        s->mem = memory_region_get_ram_ptr(&s->nor);
++    } else {
++        memory_region_init_ram(&s->nor, NULL, "spi-nor", NOR_SIZE, &error_abort);
++        s->mem = memory_region_get_ram_ptr(&s->nor);
++        memset(s->mem, 0xff, NOR_SIZE);
++    }
++    memory_region_add_subregion(get_system_memory(), window, &s->nor);
++    s->r[UMA_ECTS] = 0x0f;
++    memory_region_init_io(&s->io, NULL, &fiu_ops, s, "wpcm450-fiu", sizeof(s->r));
++    memory_region_add_subregion(get_system_memory(), regs, &s->io);
++}
+diff --git a/hw/misc/wpcm450_usbd.c b/hw/misc/wpcm450_usbd.c
+new file mode 100644
+index 0000000..354e992
+--- /dev/null
++++ b/hw/misc/wpcm450_usbd.c
+@@ -0,0 +1,97 @@
++/*
++ * WPCM450 USB device controllers (ChipIdea CI13410): the registers Dell's GPL gadget drivers
++ * (drivers/usb/gadget/ci13410*.c) need to load, with no host ever plugged in, so no interrupt.
++ *
++ * This code is licensed under the GPL.
++ */
++
++#include "qemu/osdep.h"
++#include "exec/address-spaces.h"
++#include "hw/misc/wpcm450_usbd.h"
++
++#define USBD_SIZE       0x200
++#define R_ID            0x000
++#define R_CAPLENGTH     0x100
++#define R_DCIVERSION    0x120
++#define R_DCCPARAMS     0x124
++#define R_USBCMD        0x140
++#define R_USBSTS        0x144
++#define R_PORTSC        0x184
++#define R_SETUPSTAT     0x1ac
++#define R_PRIME         0x1b0
++#define R_FLUSH         0x1b4
++#define R_STATUS        0x1b8
++#define R_COMPLETE      0x1bc
++/* not known for the WPCM450; the drivers need at least enough for a keyboard, a mouse and 3 disks */
++#define ENDPOINTS       8
++
++typedef struct {
++    MemoryRegion io;
++    uint32_t r[USBD_SIZE / 4];
++} USBD;
++
++static void usbd_reset(USBD *s)
++{
++    memset(s->r, 0, sizeof(s->r));
++    s->r[R_ID / 4] = 0x0042fa05;
++    s->r[R_CAPLENGTH / 4] = 0x01000040;
++    s->r[R_DCIVERSION / 4] = 0x0001;
++    s->r[R_DCCPARAMS / 4] = 0x80 | ENDPOINTS;   /* device capable */
++    s->r[R_USBCMD / 4] = 0x00080000;
++}
++
++static uint64_t usbd_read(void *opaque, hwaddr o, unsigned size)
++{
++    USBD *s = opaque;
++
++    return s->r[o / 4];
++}
++
++static void usbd_write(void *opaque, hwaddr o, uint64_t v, unsigned size)
++{
++    USBD *s = opaque;
++
++    switch (o) {
++    case 0x100 ... 0x13c:       /* capabilities, read only */
++        break;
++    case R_USBCMD:
++        if (v & 2) {
++            usbd_reset(s);      /* done at once */
++        } else {
++            s->r[o / 4] = v;
++        }
++        break;
++    case R_USBSTS:
++    case R_SETUPSTAT:
++    case R_COMPLETE:
++        s->r[o / 4] &= ~v;      /* write one to clear */
++        break;
++    case R_PRIME:
++        s->r[R_STATUS / 4] |= v;
++        break;
++    case R_FLUSH:
++        s->r[R_STATUS / 4] &= ~v;
++        break;
++    case R_STATUS:
++        break;
++    default:
++        s->r[o / 4] = v;
++    }
++}
++
++static const MemoryRegionOps usbd_ops = {
++    .read = usbd_read,
++    .write = usbd_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl.min_access_size = 4,
++    .impl.max_access_size = 4,
++};
++
++void wpcm450_usbd_create(hwaddr regs)
++{
++    USBD *s = g_new0(USBD, 1);
++
++    usbd_reset(s);
++    memory_region_init_io(&s->io, NULL, &usbd_ops, s, "wpcm450-usbd", USBD_SIZE);
++    memory_region_add_subregion(get_system_memory(), regs, &s->io);
++}
+diff --git a/hw/net/npcm7xx_emc.c b/hw/net/npcm7xx_emc.c
+index 7c892f8..e7fd5c8 100644
+--- a/hw/net/npcm7xx_emc.c
++++ b/hw/net/npcm7xx_emc.c
+@@ -603,12 +603,20 @@ static uint64_t npcm7xx_emc_read(void *opaque, hwaddr offset, unsigned size)
+ 
+     switch (reg) {
+     case REG_MIID:
+-        /*
+-         * We don't implement MII. For determinism, always return zero as
+-         * writes record the last value written for debugging purposes.
+-         */
+-        qemu_log_mask(LOG_UNIMP, "%s: Read of MIID, returning 0\n", __func__);
+-        result = 0;
++        /* One PHY (address 1), link up at 100 full; Broadcom identifier */
++        result = 0xffff;
++        if (((emc->regs[REG_MIIDA] >> 8) & 0x1f) <= 1) {
++            switch (emc->regs[REG_MIIDA] & 0x1f) {
++            case 0: result = 0x3100; break;
++            case 1: result = 0x782d; break;
++            case 2: result = 0x0040; break; /* the only one Dell's driver takes */
++            case 3: result = 0x61e4; break;
++            case 4: result = 0x01e1; break;
++            case 5: result = 0x45e1; break;
++            case 6: result = 0x0001; break;
++            default: result = 0; break;
++            }
++        }
+         break;
+     case REG_TSDR:
+     case REG_RSDR:
+diff --git a/hw/timer/npcm7xx_timer.c b/hw/timer/npcm7xx_timer.c
+index 32f5e02..546424b 100644
+--- a/hw/timer/npcm7xx_timer.c
++++ b/hw/timer/npcm7xx_timer.c
+@@ -215,6 +215,12 @@ static void npcm7xx_timer_reached_zero(NPCM7xxTimer *t)
+     if (t->tcsr & NPCM7XX_TCSR_PERIODIC) {
+         t->base_timer.remaining_ns = npcm7xx_timer_count_to_ns(t, t->ticr);
+         if (t->tcsr & NPCM7XX_TCSR_CEN) {
++            int64_t late = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) - t->base_timer.expires_ns;
++
++            /* Count from the expiry, not from its late handling, so that no time is lost. */
++            if (late > 0 && late < t->base_timer.remaining_ns) {
++                t->base_timer.remaining_ns -= late;
++            }
+             npcm7xx_timer_start(&t->base_timer);
+         }
+     } else {
+@@ -247,7 +253,8 @@ static uint32_t npcm7xx_timer_read_tdr(NPCM7xxTimer *t)
+     if (t->tcsr & NPCM7XX_TCSR_CEN) {
+         int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+ 
+-        return npcm7xx_timer_ns_to_count(t, t->base_timer.expires_ns - now);
++        /* The QEMU timer may fire late: the count stays at zero until it does. */
++        return npcm7xx_timer_ns_to_count(t, MAX(t->base_timer.expires_ns - now, 0));
+     }
+ 
+     return npcm7xx_timer_ns_to_count(t, t->base_timer.remaining_ns);
+diff --git a/include/hw/gpio/wpcm450_gpio.h b/include/hw/gpio/wpcm450_gpio.h
+index f2fa95b..c0aab77 100644
+--- a/include/hw/gpio/wpcm450_gpio.h
++++ b/include/hw/gpio/wpcm450_gpio.h
+@@ -11,6 +11,8 @@ typedef struct WPCM450GPIOState {
+ 
+     MemoryRegion iomem;
+ 
++    uint32_t event_level;
++    qemu_irq irq;
+     uint32_t regs[WPCM450_GPIO_NR_REGS];
+ } WPCM450GPIOState;
+ 
+diff --git a/include/hw/intc/wpcm450_aic.h b/include/hw/intc/wpcm450_aic.h
+index 3a27363..f9f3e5c 100644
+--- a/include/hw/intc/wpcm450_aic.h
++++ b/include/hw/intc/wpcm450_aic.h
+@@ -4,24 +4,21 @@
+ #include "hw/sysbus.h"
+ #include "qom/object.h"
+ 
+-#define PXA2XX_PIC_SRCS	40
++/* Inputs 0-31 are the AIC sources; 32 and 33 also raise source 14 (timers 2-4 share it). */
++#define WPCM450_AIC_SRCS 34
+ 
+ typedef struct WPCM450AICState {
+     SysBusDevice parent;
+-
+     MemoryRegion iomem;
+-    qemu_irq parent_fiq;
+-    qemu_irq parent_irq;
+-
+-    uint32_t int_enabled[2];
+-    uint32_t int_pending[2];
+-    uint32_t is_fiq[2];
+-    uint32_t int_idle;
+-    uint32_t priority[PXA2XX_PIC_SRCS];
++    qemu_irq irq;
++    uint32_t mask;
++    uint32_t soft;
++    uint32_t level[2];
++    uint32_t scr[32];
+ } WPCM450AICState;
+ 
+ #define TYPE_WPCM450_AIC "wpcm450-aic"
+ #define WPCM450_AIC(obj) \
+     OBJECT_CHECK(WPCM450AICState, (obj), TYPE_WPCM450_AIC)
+ 
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/include/hw/misc/wpcm450_fiu.h b/include/hw/misc/wpcm450_fiu.h
+new file mode 100644
+index 0000000..9af6faf
+--- /dev/null
++++ b/include/hw/misc/wpcm450_fiu.h
+@@ -0,0 +1,5 @@
++#ifndef WPCM450_FIU_H
++#define WPCM450_FIU_H
++#include "exec/memory.h"
++void wpcm450_fiu_create(hwaddr regs, hwaddr window);
++#endif
+diff --git a/include/hw/misc/wpcm450_usbd.h b/include/hw/misc/wpcm450_usbd.h
+new file mode 100644
+index 0000000..38fd557
+--- /dev/null
++++ b/include/hw/misc/wpcm450_usbd.h
+@@ -0,0 +1,5 @@
++#ifndef WPCM450_USBD_H
++#define WPCM450_USBD_H
++#include "exec/memory.h"
++void wpcm450_usbd_create(hwaddr regs);
++#endif
