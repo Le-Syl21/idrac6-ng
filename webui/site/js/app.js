@@ -94,9 +94,14 @@ function themeIcon(x) {
 }
 function theme(x) { if (x === 'light' || x === 'dark') document.documentElement.dataset.theme = x; else delete document.documentElement.dataset.theme; }
 
+// Tab title as Dell writes it: the iDRAC's DNS name (cfgDNSRacName), "iDRAC6", the page; with several iDRACs open, each tab
+// says which one it is. Before login the name is the one seen last on this iDRAC, else the address in the location bar.
+let racName = (() => { try { return localStorage.getItem('racName') || ''; } catch { return ''; } })();
+function title(page) { document.title = `${racName || location.hostname.replace(/[[\]]/g, '')} - iDRAC6 - ${page}`; }
+
 function showLogin() {
   closeConsole(); clearTimeout(timer); turn++; form = saving = outcome = null; box = { amea: null, sys: '', rights: null }; landing = null; document.documentElement.lang = tag(lang());
-  document.title = t('Login');
+  title(t('Login'));
   const user = h('input', { id: 'user', type: 'text', autocomplete: 'username', maxlength: 512, required: true, autocapitalize: 'none', spellcheck: 'false' });
   const pass = h('input', { id: 'password', type: 'password', autocomplete: 'current-password', maxlength: 254 });
   const dom = h('input', { id: 'domain', type: 'text', autocomplete: 'off', maxlength: 254, spellcheck: 'false', placeholder: t('This iDRAC') });
@@ -120,7 +125,7 @@ function showLogin() {
 async function start() {
   message = null;
   if (ssoName) { ssoName = false; try { await api.userName(); } catch (e) { if (e.code === 'expired') return; } }
-  try { const a = await api.get(['fwVersion', 'ameaPresent', 'hostname', 'sysDesc']); box.amea = a.get('ameaPresent'); box.sys = a.get('sysDesc') || ''; } catch (e) { if (e.code === 'expired') return; }
+  try { const a = await api.get(['fwVersion', 'ameaPresent', 'hostname', 'sysDesc']); box.amea = a.get('ameaPresent'); box.sys = a.get('sysDesc') || ''; racName = a.get('hostname') || ''; try { localStorage.setItem('racName', racName); } catch { /* private window */ } } catch (e) { if (e.code === 'expired') return; }
   // The privileges of the session, as Dell's frame page writes them (also for a directory user); without that page, the user's
   // line in the list of users (a local user only). Without either, everything is offered and the iDRAC decides.
   if (!api.stopped) try {
@@ -170,7 +175,7 @@ function draw(again) {
   if (again && last?.id === id && last.param === route().param && last.a) return repaint();
   void load(false);
 }
-function repaint() { const { id, param } = last; document.title = `${t(PAGES[id].title)} - ${t('Remote Access Controller')}`; paint(PAGES[id], last.a, true, param); }
+function repaint() { const { id, param } = last; title(t(PAGES[id].title)); paint(PAGES[id], last.a, true, param); }
 
 // ---------------------------------------------------------------- console
 // console/console.js, mounted once and moved into each new frame; the relay listens on its own port (docs/console.md),
@@ -178,7 +183,7 @@ function repaint() { const { id, param } = last; document.title = `${t(PAGES[id]
 let cons = null, openMedia = false;
 function closeConsole() { if (cons) { cons.c?.close(); cons = null; } }
 function consolePage() {
-  clearTimeout(timer); turn++; const title = t('Virtual console'); document.title = `${title} - ${t('Remote Access Controller')}`;
+  clearTimeout(timer); turn++; const name = t('Virtual console'); title(name);
   const content = document.getElementById('content');
   if (!cons) {
     if (!document.querySelector('link[href="console/style.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: 'console/style.css' }));
@@ -217,7 +222,7 @@ function consolePage() {
       const { setLang } = await import('../console/i18n.js');
       await port();
       if (cons !== me) return;
-      setLang(lang()); document.title = `${t('Virtual console')} - ${t('Remote Access Controller')}`;
+      setLang(lang()); title(t('Virtual console'));
       me.c = mountConsole(el, o);
       void me.floppy().then(() => { if (cons === me) me.c.relang(); });
     }).catch((e) => { console.error(e); banner(() => t('The console page could not be loaded.')); });
@@ -227,7 +232,7 @@ function consolePage() {
     cons.el);
   cons.el.style.setProperty('--i6c-top', `${Math.round(cons.el.getBoundingClientRect().top + scrollY + 16)}px`);
   // Back from another page: the setting may have changed there.
-  if (cons.c) void Promise.all([import('../console/i18n.js'), cons.floppy()]).then(([{ setLang }]) => { setLang(lang()); document.title = `${t('Virtual console')} - ${t('Remote Access Controller')}`; cons?.c?.relang(); });
+  if (cons.c) void Promise.all([import('../console/i18n.js'), cons.floppy()]).then(([{ setLang }]) => { setLang(lang()); title(t('Virtual console')); cons?.c?.relang(); });
 }
 // Dell's pages lead to #/console?ST1=..&ST2=..&user=.. : their session is taken, the tokens leave the address. After a single
 // sign-on, Dell's frame leads to #/sso?ST1=..&ST2=.. (firmware/build.py sso): the session is taken, the user's name read from
@@ -242,9 +247,9 @@ function handoff() {
 let ssoName = false;
 
 function staticPage(id) {
-  clearTimeout(timer); turn++; const title = t(id === 'about' ? 'About' : 'Support'); document.title = title;
+  clearTimeout(timer); turn++; const name = t(id === 'about' ? 'About' : 'Support'); title(name);
   const text = id === 'about' ? ['These pages are written from scratch, with the organisation of the original ones. Most settings can be changed; network addresses, users, certificates, firmware and power cannot yet.'] : ['No support site is linked here. The documentation of the server is on the site of its maker.'];
-  document.getElementById('content').replaceChildren(h('h1', { tabindex: -1 }, title), ...text.map((x) => h('p', {}, t(x))));
+  document.getElementById('content').replaceChildren(h('h1', { tabindex: -1 }, name), ...text.map((x) => h('p', {}, t(x))));
 }
 
 // ---------------------------------------------------------------- pages
@@ -258,7 +263,7 @@ async function load(auto, names) {
     stale = false;
     if (last?.id !== id || last?.param !== param) { form = null; step = landing?.step || 0; collect = null; }
     landed();
-    document.title = `${t(page.title)} - ${t('Remote Access Controller')}`;
+    title(t(page.title));
     // A refresh keeps the old values, dimmed; a new page shows its shape.
     if (!(last?.id === id && last?.param === param && content.querySelector('section:not(.skel *)'))) skeleton(page, content, param);
     content.setAttribute('aria-busy', 'true');

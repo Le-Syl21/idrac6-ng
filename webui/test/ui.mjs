@@ -18,11 +18,13 @@ const post = (p, cmd) => p.evaluate(async (c) => (await fetch(`/test/${c}`, { me
 const shot = async (p, name, full = true) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full }); };
 
 let p = await open(); await p.goto(URL_); await shot(p, 'login');
+ok(/^[\w.:-]+ - iDRAC6 - Log ?in$/i.test(await p.title()), `login tab title: ${await p.title()}`);
 ok(await until(p, () => document.activeElement.id === 'user', 5000).then(() => true, () => false), 'focus on the user name');
 await login(p, 'demo', 'wrong'); await until(p, () => /Wrong/.test(document.querySelector('.msg')?.textContent)); ok(true, 'bad password'); await p.selectOption('.langsel', 'fr'); ok(!/Wrong/.test(await p.textContent('.msg')) && (await p.textContent('.msg')).length > 5, 'login message in French'); await p.selectOption('.langsel', 'en');
 await login(p, 'full', 'x'); await until(p, () => /sessions/.test(document.querySelector('.msg')?.textContent)); ok(true, 'no session');
 await login(p); await p.waitForSelector('#content h1'); await ready(p);
 ok((await p.textContent('h1')).includes('System summary'), 'home page');
+ok(await p.title() === 'demo-idrac - iDRAC6 - System summary', `tab title names the iDRAC: ${await p.title()}`);
 ok((await p.textContent('#content')).includes('<failed> & more'), 'unescaped text in a value');
 for (const lang of ['en', 'fr']) {
   await choose(p, lang);
