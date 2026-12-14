@@ -15,7 +15,7 @@ DOCS = ROOT / "docs"
 SITE = "https://le-syl21.github.io/idrac6-ng/"
 REPO = "https://github.com/Le-Syl21/idrac6-ng"
 RELEASE = REPO + "/releases/latest"
-DISCORD = "https://discord.gg/T37DYHmt2j"
+DISCORD = "https://discord.gg/4CFgD3GWME"
 VERIFY = "TqbXre6qrm9jaoj6tFwRRiI2vuQilAZLm6kUJA-etmo"  # Search Console, same account as the owner's other sites
 LANGS = {"en": ("English", "", "en_GB"), "fr": ("Français", "fr/", "fr_FR")}
 

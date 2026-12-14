@@ -10,7 +10,7 @@ It has been tried in an emulator and flashed on four real servers: three R710 an
 
 **Website: [le-syl21.github.io/idrac6-ng](https://le-syl21.github.io/idrac6-ng/)** · **Download:
 [latest release](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (the ready-to-flash `.d6` image) ·
-**Discord: [discord.gg/T37DYHmt2j](https://discord.gg/T37DYHmt2j)**
+**Discord: [discord.gg/4CFgD3GWME](https://discord.gg/4CFgD3GWME)**
 
 ### What it brings
 
@@ -174,7 +174,7 @@ French versions are in [docs/fr/](docs/fr/).
 
 ### Help and feedback
 
-Questions, reports, tests on other models: [Discord](https://discord.gg/T37DYHmt2j) or the
+Questions, reports, tests on other models: [Discord](https://discord.gg/4CFgD3GWME) or the
 [issues](https://github.com/Le-Syl21/idrac6-ng/issues).
 
 ### License
@@ -198,7 +198,7 @@ porte le numéro de version 2.95 (Build 01). Il a été essayé dans un émulate
 
 **Site : [le-syl21.github.io/idrac6-ng/fr/](https://le-syl21.github.io/idrac6-ng/fr/)** · **Téléchargement :
 [dernière version](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (l'image `.d6` prête à flasher) ·
-**Discord : [discord.gg/T37DYHmt2j](https://discord.gg/T37DYHmt2j)**
+**Discord : [discord.gg/4CFgD3GWME](https://discord.gg/4CFgD3GWME)**
 
 ### Ce qu'il apporte
 
@@ -369,7 +369,7 @@ qu'elle remplace et s'arrête si les octets ne sont pas ceux attendus. Il faut D
 
 ### Aide et retours
 
-Questions, signalements, essais sur d'autres modèles : [Discord](https://discord.gg/T37DYHmt2j) ou les
+Questions, signalements, essais sur d'autres modèles : [Discord](https://discord.gg/4CFgD3GWME) ou les
 [issues](https://github.com/Le-Syl21/idrac6-ng/issues).
 
 ### Licence
