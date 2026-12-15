@@ -42,9 +42,10 @@ def main():
         if f.is_file() and f.name not in CONSOLE_SKIP:
             shutil.copy2(f, OUT / "console" / f.name)
     shutil.copy2(DEMO / "screen-worker.js", OUT / "console" / "decoder-worker.js")
-    for name in ("backend.js", "console-server.js", "demo.js"):
+    for name in ("backend.js", "console-server.js", "demo.js", "mobile.js"):
         shutil.copy2(DEMO / name, OUT / "js" / name)
     shutil.copy2(DEMO / "demo.css", OUT / "demo.css")
+    shutil.copy2(DEMO / "mobile.html", OUT / "mobile.html")
 
     data = json.loads(FIXTURES.read_text())
     shutil.copy2(FIXTURES, OUT / "demo.json")

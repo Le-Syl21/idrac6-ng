@@ -5,3 +5,14 @@
 .loginpage { min-height:calc(100vh - 60px); }
 .demo-note { margin:0 0 6px; padding:6px 8px; background:#ffd84d; color:#1c1f23; border-radius:4px; }
 @media (max-width:760px) { .demo-banner { border-radius:0; margin:0 0 4px; } }
+/* PC / Mobile switch, in the banner and above the phone frame */
+.demo-view { display:inline-flex; margin-left:10px; border:1px solid #8a7300; border-radius:4px; overflow:hidden; vertical-align:middle; }
+.demo-view a { padding:2px 10px; color:#1c1f23 !important; text-decoration:none !important; font-weight:600; background:#fff3c4; }
+.demo-view a + a { border-left:1px solid #8a7300; }
+.demo-view a[aria-current="page"] { background:#1c1f23; color:#ffd84d !important; }
+.demo-view a:focus-visible { outline:2px solid #00428a; outline-offset:-2px; }
+/* mobile.html: a phone of 390 x 844 CSS pixels, smaller if the window is */
+.demo-phone-page { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; gap:12px; padding:12px; box-sizing:border-box; background:#2a3036; font:14px system-ui, sans-serif; }
+.demo-phone-page .demo-view { margin:0; background:#ffd84d; }
+.demo-phone { border:12px solid #0d0f11; border-radius:36px; box-shadow:0 10px 40px rgba(0,0,0,.5); background:#0d0f11; overflow:hidden; }
+.demo-phone iframe { display:block; border:0; width:min(390px, calc(100vw - 48px)); height:min(844px, calc(100vh - 110px)); border-radius:24px; background:#fff; }

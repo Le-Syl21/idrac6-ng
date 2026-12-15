@@ -7,6 +7,7 @@ Object.assign(FR, {
   'Demo — fictitious data, nothing is sent anywhere.': 'Démo — données fictives, rien n’est envoyé nulle part.',
   'Every answer comes from this page; changes last until it is reloaded.': 'Chaque réponse vient de cette page ; les modifications durent jusqu’à son rechargement.',
   'About idrac6-ng': 'À propos d’idrac6-ng',
+  View: 'Affichage',
   'Demo: user name demo, password demo (already filled in). reader / reader logs in with the right to read only.': 'Démo : utilisateur demo, mot de passe demo (déjà saisis). reader / reader se connecte avec le seul droit de lecture.',
 });
 
@@ -16,9 +17,28 @@ function say() {
   const b = document.createElement('b'); b.textContent = t('Demo — fictitious data, nothing is sent anywhere.');
   const s = document.createElement('span'); s.textContent = t('Every answer comes from this page; changes last until it is reloaded.');
   const a = document.createElement('a'); a.href = lang() === 'fr' ? '../fr/' : '../'; a.textContent = t('About idrac6-ng');
-  banner.replaceChildren(b, ' ', s, ' ', a);
+  // in the phone frame, the switch is above the phone
+  banner.replaceChildren(b, ' ', s, ' ', a, ...(framed ? [] : [views()]));
   const note = document.querySelector('.demo-note');
   if (note) note.textContent = t(note.dataset.text);
+}
+
+// PC or phone: the phone view (mobile.html) holds these pages in a frame of a phone's size.
+const framed = window.top !== window;
+function views() {
+  const nav = document.createElement('nav');
+  nav.className = 'demo-view';
+  nav.setAttribute('aria-label', t('View'));
+  for (const [label, href, here] of [['PC', 'index.html', true], ['Mobile', 'mobile.html', false]]) {
+    const v = document.createElement('a');
+    v.textContent = t(label);
+    v.href = href;
+    if (here) v.setAttribute('aria-current', 'page');
+    // the page shown goes along
+    v.addEventListener('click', () => { v.href = href + location.hash; });
+    nav.append(v);
+  }
+  return nav;
 }
 
 // The login form is drawn again on each visit and each language: fill it once per drawing, say how to log in.
