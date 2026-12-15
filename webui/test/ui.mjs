@@ -45,7 +45,7 @@ for (const lang of ['en', 'fr']) {
 }
 await choose(p, 'en');
 // navigation: tree, tabs, keyboard
-await go(p, 'sysSummary'); ok(await p.locator('.tree a:not(.who)').count() === TREE.length, 'tree');
+await go(p, 'sysSummary'); ok(await p.locator('.tree a:not(.who):not(.classic)').count() === TREE.length, 'tree');
 for (const node of TREE) { await p.click(`.tree a[href="#/${node.tabs[0].pages[0][0]}"]`); await ready(p);
   ok(await p.locator('.tree a[aria-current]').textContent() === node.label, `tree ${node.label}`);
   for (const tab of node.tabs) { await p.click(`.tabs a[href="#/${tab.pages[0][0]}"]`); await ready(p); ok(await p.locator('.tabs [aria-current]').textContent() === tab.label, `tab ${tab.label}`);

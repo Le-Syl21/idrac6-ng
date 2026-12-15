@@ -56,7 +56,7 @@ T = {
             "<strong>Active Directory login</strong> through Dell's own PAM module, and <strong>browser single sign-on</strong> "
             "(Kerberos), without Internet Explorer.",
             "<strong>Buttons greyed by privilege</strong>, as Dell's pages do.",
-            "<strong>Dell's own pages stay</strong> at <code>/login.html</code>, with the firmware update and Rollback page.",
+            "<strong>Dell's original interface is still there</strong>, whole: a link at the bottom left of our pages and on the login page leads to it (<code>/login.html</code>).",
         ],
         "h_changes": "What changes, component by component",
         "changes_more": 'Every change, exactly: <a href="{r}/blob/main/docs/dell-changes.md">docs/dell-changes.md</a> and '
@@ -132,7 +132,7 @@ T = {
             "<strong>Connexion Active Directory</strong> par le module PAM de Dell lui-même, et <strong>authentification "
             "unique dans le navigateur</strong> (Kerberos), sans Internet Explorer.",
             "<strong>Boutons grisés selon les privilèges</strong>, comme le font les pages de Dell.",
-            "<strong>Les pages de Dell restent</strong> à <code>/login.html</code>, avec la page de mise à jour et de Rollback.",
+            "<strong>L'interface d'origine de Dell est toujours là</strong>, entière : un lien en bas à gauche de nos pages et sur la page de connexion y mène (<code>/login.html</code>).",
         ],
         "h_changes": "Ce qui change, composant par composant",
         "changes_more": 'Chaque modification, exactement : <a href="{r}/blob/main/docs/fr/dell-changes.md">docs/fr/dell-changes.md</a> et '

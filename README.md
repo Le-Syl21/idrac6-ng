@@ -30,7 +30,7 @@ It has been tried in an emulator and flashed on four real servers: three R710 an
   groups, LDAPS with certificate validation), and **browser single sign-on** (Kerberos, Negotiate), tested in Chromium
   and Firefox: Internet Explorer is no longer needed. See [docs/active-directory.md](docs/active-directory.md).
 - **Buttons greyed by privilege**: each control is enabled only for the privilege that Dell's page asks for.
-- **Dell's own pages are still there** at `https://IDRAC/login.html`, with the firmware update and Rollback page.
+- **Dell's original interface is still there**, whole: the "Original interface" link at the bottom left of our pages (and under the login card) leads to its login page, `https://IDRAC/login.html`. Both can be used side by side.
 
 ### Booting from the browser, on a real R710
 
@@ -229,8 +229,7 @@ porte le numéro de version 2.95 (Build 02). Il a été essayé dans un émulate
   [docs/fr/active-directory.md](docs/fr/active-directory.md).
 - **Boutons grisés selon les privilèges** : chaque commande n'est active que pour le privilège que demande la page de
   Dell.
-- **Les pages de Dell sont toujours là**, à `https://IDRAC/login.html`, avec la page de mise à jour du firmware et de
-  retour arrière (Rollback).
+- **L'interface d'origine de Dell est toujours là**, entière : le lien « Interface d'origine » en bas à gauche de nos pages (et sous la carte de connexion) mène à sa page de connexion, `https://IDRAC/login.html`. Les deux s'utilisent côte à côte.
 
 ### Démarrer depuis le navigateur, sur un vrai R710
 

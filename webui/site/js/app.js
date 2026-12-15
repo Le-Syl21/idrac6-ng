@@ -104,7 +104,13 @@ function showLogin() {
   title(t('Login'));
   const user = h('input', { id: 'user', type: 'text', autocomplete: 'username', maxlength: 512, required: true, autocapitalize: 'none', spellcheck: 'false' });
   const pass = h('input', { id: 'password', type: 'password', autocomplete: 'current-password', maxlength: 254 });
-  const dom = h('input', { id: 'domain', type: 'text', autocomplete: 'off', maxlength: 254, spellcheck: 'false', placeholder: t('This iDRAC') });
+  let dom = h('input', { id: 'domain', type: 'text', autocomplete: 'off', maxlength: 254, spellcheck: 'false', placeholder: t('This iDRAC') });
+  // Dell's list when its login page can be read: this iDRAC, then the user domains of Active Directory.
+  api.loginDomains().then((list) => {
+    if (!list || !dom.isConnected || dom.value) return;
+    const sel = h('select', { id: 'domain' }, h('option', { value: '' }, t('This iDRAC')), ...list.map((d) => h('option', { value: d }, d)));
+    dom.replaceWith(sel); dom = sel;
+  });
   const msg = h('p', { role: 'alert', class: 'msg' }); const tell = (f) => { message = f; msg.textContent = f ? f() : ''; }; tell(message);
   const ok = h('button', { type: 'submit', class: 'btn main' }, t('Submit'));
   const card = h('form', { class: 'login', onsubmit: async (e) => {
@@ -118,7 +124,7 @@ function showLogin() {
   } }, h('h1', {}, t('Remote Access Controller')), msg,
   h('label', { for: 'user' }, t('User name')), user, h('label', { for: 'password' }, t('Password')), pass, h('label', { for: 'domain' }, t('Domain (Active Directory)')), dom,
   h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'btn grey', onclick: () => { card.reset(); tell(null); user.focus(); } }, t('Cancel')), ok));
-  app.replaceChildren(h('main', { class: 'loginpage' }, card, prefs()));
+  app.replaceChildren(h('main', { class: 'loginpage' }, card, prefs(), h('a', { class: 'classic', href: '/login.html' }, t('Original interface'))));
   user.focus();
 }
 
@@ -161,7 +167,7 @@ function draw(again) {
     h('header', { class: 'band' }, menu, h('a', { class: 'homelink', href: `#/${home}`, title: t(PAGES[home].title) }, h('span', { class: 'mark' }, mark), h('span', { class: 'name' }, h('b', {}, t('Remote Access Controller')), h('span', {}, 'iDRAC6 Enterprise'))), search.field(),
       h('nav', { class: 'top', 'aria-label': t('General') }, prefs(), h('a', { href: '#/support' }, t('Support')), h('a', { href: '#/about' }, t('About')), h('button', { class: 'lnk', type: 'button', onclick: logout }, t('Logout')))),
     h('div', { class: 'body' },
-      h('nav', { id: 'tree', class: 'tree', 'aria-label': t('System tree'), onkeydown: (e) => arrows(e, 'ArrowUp', 'ArrowDown') }, h('a', { class: 'who', href: `#/${home}`, title: t(PAGES[home].title) }, h('b', {}, box.sys || t('System')), h('span', {}, api.user, role && `, ${t(role)}`)), tree),
+      h('nav', { id: 'tree', class: 'tree', 'aria-label': t('System tree'), onkeydown: (e) => arrows(e, 'ArrowUp', 'ArrowDown') }, h('a', { class: 'who', href: `#/${home}`, title: t(PAGES[home].title) }, h('b', {}, box.sys || t('System')), h('span', {}, api.user, role && `, ${t(role)}`)), tree, h('a', { class: 'classic', href: '/login.html' }, t('Original interface'))),
       h('div', { class: 'right' }, !top && place && [h('nav', { class: 'tabs', 'aria-label': t('Tabs'), onkeydown: (e) => arrows(e, 'ArrowLeft', 'ArrowRight') }, tabs.map((x) => link(x.pages[0][0], t(x.label), x === cur || x.label === cur?.label))),
         h('nav', { class: 'subtabs', 'aria-label': t('Second tabs'), onkeydown: (e) => arrows(e, 'ArrowLeft', 'ArrowRight') }, (cur?.pages || []).map(([p, l]) => link(p, t(l), placeOf(p) === place)))],
       h('div', { id: 'busy' }, h('i', { class: 'bar', 'aria-hidden': 'true' }), h('span', { role: 'status' })),
@@ -256,7 +262,7 @@ function staticPage(id) {
   content.replaceChildren(h('h1', { tabindex: -1 }, name),
     h('dl', { class: 'about' }, h('dt', {}, t('Firmware')), version, h('dt', {}, t('Project')), h('dd', {}, 'idrac6-ng')),
     h('p', {}, t('These pages and the virtual console are written again from scratch in HTML5, with the organisation of the original pages: no Java, no ActiveX, no plug-in. The console reaches the iDRAC over a WebSocket, with keyboard, mouse and virtual media in the browser.')),
-    h('p', {}, t('Everything the original pages do is done here, the firmware update and its rollback included. Dell’s own pages are still there:'), ' ', h('a', { href: '/login.html' }, '/login.html'), '.'),
+    h('p', {}, t('Everything the original pages do is done here, the firmware update and its rollback included. Dell’s own pages are still there:'), ' ', h('a', { href: '/login.html' }, t('Original interface')), '.'),
     h('p', {}, out(PROJECT, 'GitHub'), ' · ', out(DISCORD, 'Discord'), ' · ', out(lang() === 'fr' ? SITE + 'fr/' : SITE, t('Website'))));
   api.get(['fwVersion']).then((a) => { if (turn === me) version.textContent = a.get('fwVersion') || '?'; }, () => { if (turn === me) version.textContent = '?'; });
 }

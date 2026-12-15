@@ -55,6 +55,8 @@ export const OWN = {
 'The iDRAC refused the request.': 'Der iDRAC hat die Anfrage abgelehnt.',
 'Update': 'Aktualisieren',
 'Roll back': 'Zurückkehren',
+'This iDRAC': 'Dieser iDRAC',
+'Original interface': 'Ursprüngliche Oberfläche',
 'Firmware': 'Firmware',
 'Project': 'Projekt',
 'Website': 'Website',

@@ -236,6 +236,9 @@ class H(BaseHTTPRequestHandler):
         if path == "/capconsole/scapture0.png" and re.fullmatch(r"\d*", u.query):
             if isinstance(self.server.backend, Proxy): return self.backend("GET", path, None)
             return self.send(200, picture(), "image/png") if self.cookie() in self.server.backend.sessions else self.send(401)
+        if path == "/login.html" and isinstance(self.server.backend, Fixtures):   # what Dell's ESP writes, Active Directory on
+            doms = "".join(f"    tStr = my_trim( '{d}' );\n" for d in ("example.org", "", "lab.example.org"))
+            return self.send(200, f'<script>\n\t\tvar LDAPEnableMode = "2";\n{doms}</script>', "text/html")
         root, csp = SITE, CSP
         if path.startswith("/langpack/"): root, path = self.server.langpack, path[10:]
         if path.startswith("/console/"): root, csp, path = CONSOLE, CSP_CONSOLE, path[8:]

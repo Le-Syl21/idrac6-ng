@@ -136,7 +136,7 @@ export class Api {
   #send(method, path, body, { auto = false, open = false, wanted, set = false } = {}) {
     const gen = this.#generation;
     const run = async () => {
-      const ok = (method === 'POST' && path === '/data/login' && body) || (method === 'GET' && (path === '/data/logout' || JNLP.test(path) || RIGHTS.test(path) || TITLE.test(path))) || (method === 'POST' && path === '/chuser' && set && CHUSER.test(body)) || (method === 'GET' && set && (CSR.test(path) || TEXTDIAG.test(path))) || (method === 'POST' && set && body instanceof FormData && UPLOAD.test(path)) || (method === 'POST' && set === 'empty' && body === '' && path === '/data?set=')
+      const ok = (method === 'GET' && path === '/login.html' && open) || (method === 'POST' && path === '/data/login' && body) || (method === 'GET' && (path === '/data/logout' || JNLP.test(path) || RIGHTS.test(path) || TITLE.test(path))) || (method === 'POST' && path === '/chuser' && set && CHUSER.test(body)) || (method === 'GET' && set && (CSR.test(path) || TEXTDIAG.test(path))) || (method === 'POST' && set && body instanceof FormData && UPLOAD.test(path)) || (method === 'POST' && set === 'empty' && body === '' && path === '/data?set=')
         || (method === 'POST' && set === 'firmware' && ((FWUPLOAD.test(path) && fwImage(body)) || (body === '' && (path === '/fwupload/fwupload.esp' || path === '/data/fwCancel'))))
         || (method === 'POST' && body === '' && (GET.test(path) || PREVIEW.test(path) || (set && path.startsWith('/data?set=') && settable(path.slice(10)))));
       if (!ok || (!set && /[?&,]set=/i.test(path))) throw new ApiError('refused', path);
@@ -166,6 +166,18 @@ export class Api {
 
   #halt(why) { if (!this.stopped) { this.stopped = why; this.onStopped(why); } }
   #expired() { this.#drop(); this.onExpired(); throw new ApiError('expired'); }
+
+  // The Active Directory user domains that Dell's login page writes into its script (ESP, before any session), for the same
+  // list as Dell's. null when the page cannot be read; [] when Active Directory is off.
+  async loginDomains() {
+    let r; try { r = await this.#send('GET', '/login.html', undefined, { open: true }); } catch { return null; }
+    if (r.status !== 200 || r.redirected) return null;
+    const mode = /var LDAPEnableMode = "(\d*)";/.exec(r.text); if (!mode) return null;
+    if (mode[1] !== '2') return [];
+    const out = [];
+    for (const m of r.text.matchAll(/my_trim\( '\s*([^'<>\\]*?)\s*' \);/g)) if (/^[\w.-]{1,254}$/.test(m[1]) && !out.includes(m[1])) out.push(m[1]);
+    return out;
+  }
 
   async login(user, password) {
     const enc = (s) => [...s].map((c) => (c === '§' ? '%A7' : encodeURIComponent(c))).join('');

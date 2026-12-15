@@ -224,8 +224,7 @@ function fwPage(view) {
   })();
   return [h('dl', { class: 'about' }, h('dt', {}, t('Running firmware')), cur, h('dt', {}, t('Standby firmware')), standby),
     h('p', { class: 'note' }, t('The iDRAC keeps two firmwares: an update is written over the standby one, which then starts; the running one becomes the standby.')),
-    step, say,
-    h('p', { class: 'note' }, t('Dell’s own update page is still there:'), ' ', h('a', { href: '/login.html' }, '/login.html'), ', Remote Access, iDRAC6, Update.')];
+    step, say];
 }
 
 export const CUSTOM = {
