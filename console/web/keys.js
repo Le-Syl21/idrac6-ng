@@ -1,5 +1,8 @@
 // Physical keys (KeyboardEvent.code) to USB HID usages, page 7, and what the keys write
 // in each layout.
+import { LAYOUTS } from "./layouts.js";
+
+export { LAYOUTS };
 
 export const HID = {
   Enter: 0x28, Escape: 0x29, Backspace: 0x2a, Tab: 0x2b, Space: 0x2c, Minus: 0x2d, Equal: 0x2e, BracketLeft: 0x2f,
@@ -19,64 +22,57 @@ for (let i = 1; i <= 24; i++) HID["F" + i] = i <= 12 ? 0x39 + i : 0x5b + i;
 
 export const isModifier = (usage) => usage >= 0xe0 && usage <= 0xe7;
 
-// Rows of keys, and what they write alone, with Shift, with AltGr. A space means nothing.
-const ROWS = [
-  ["Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"],
-  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight"],
-  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote", "Backslash"],
-  ["IntlBackslash", "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"],
-];
-const WRITES = {
-  us: [
-    ["`1234567890-=", "~!@#$%^&*()_+", ""],
-    ["qwertyuiop[]", "QWERTYUIOP{}", ""],
-    ["asdfghjkl;'\\", "ASDFGHJKL:\"|", ""],
-    [" zxcvbnm,./", " ZXCVBNM<>?", ""],
-  ],
-  fr: [
-    ["²&é\"'(-è_çà)=", " 1234567890°+", "  ~#{[|`\\^@]}"],
-    ["azertyuiop^$", "AZERTYUIOP¨£", "  €        ¤"],
-    ["qsdfghjklmù*", "QSDFGHJKLM%µ", ""],
-    ["<wxcvbn,;:!", ">WXCVBN?./§", ""],
-  ],
+// The layout a page in this language most likely meets on its servers.
+export const defaultLayout = (lang) => ({ fr: "fr", de: "de", es: "es" })[lang] ?? "us";
+export const knownLayout = (id) => (id && Object.hasOwn(LAYOUTS, id) ? id : null);
+
+const isMark = (c) => /^\p{M}$/u.test(c);
+// What a dead key writes when followed by Space.
+const SPACING = {
+  "\u0300": "`", "\u0301": "´", "\u0302": "^", "\u0303": "~", "\u0304": "¯", "\u0306": "˘", "\u0307": "˙",
+  "\u0308": "¨", "\u030a": "˚", "\u030b": "˝", "\u030c": "ˇ", "\u0327": "¸", "\u0328": "˛",
 };
 
-// code -> [alone, with Shift, with AltGr]
-export const LEGENDS = {};
-for (const [name, rows] of Object.entries(WRITES)) {
-  const map = (LEGENDS[name] = {});
-  rows.forEach((levels, r) =>
-    ROWS[r].forEach((code, i) => {
-      map[code] = levels.map((l) => (l[i] && l[i] !== " " ? l[i] : ""));
-    }),
-  );
+// code -> [alone, with Shift, with AltGr] as printed on the keys; a dead key shows its mark on a dotted circle.
+export function legends(layout) {
+  const map = {};
+  for (const [code, levels] of Object.entries(LAYOUTS[layout].keys)) {
+    map[code] = [0, 1, 2].map((i) => (levels[i] ? (isMark(levels[i]) ? "◌" + levels[i] : levels[i]) : ""));
+  }
+  return map;
 }
 
 const SHIFT = HID.ShiftLeft, ALTGR = HID.AltRight;
+const LEVELS = [[], [SHIFT], [ALTGR], [SHIFT, ALTGR]];
 
 // character -> list of strokes, a stroke being [modifiers, usage]
 export function strokes(layout) {
-  const base = layout === "us" ? "us" : "fr";
+  const keys = LAYOUTS[knownLayout(layout) ?? "us"].keys;
   const map = new Map();
-  for (const [code, levels] of Object.entries(LEGENDS[base])) {
-    levels.forEach((c, i) => {
-      if (c && !map.has(c)) map.set(c, [[[[], [SHIFT], [ALTGR]][i], HID[code]]]);
-    });
+  const dead = new Map();
+  // Fewest modifiers first: a character on two keys is typed the easy way.
+  for (let level = 0; level < 4; level++) {
+    for (const [code, levels] of Object.entries(keys)) {
+      const c = levels[level];
+      if (!c) continue;
+      const stroke = [LEVELS[level], HID[code]];
+      if (isMark(c)) {
+        if (!dead.has(c)) dead.set(c, stroke);
+      } else if (!map.has(c)) map.set(c, [stroke]);
+    }
   }
   map.set(" ", [[[], HID.Space]]);
   map.set("\n", [[[], HID.Enter]]);
   map.set("\t", [[[], HID.Tab]]);
-  if (base === "fr") {
-    const space = [[], HID.Space];
-    const circumflex = [[], HID.BracketLeft], diaeresis = [[SHIFT], HID.BracketLeft];
-    // The dead keys alone; ^ has a live key with AltGr, found after the dead one.
-    map.set("^", [[[ALTGR], HID.Digit9]]);
-    map.set("¨", [diaeresis, space]);
-    for (const [vowels, accents, dead] of [["aeiou", "âêîôû", circumflex], ["AEIOU", "ÂÊÎÔÛ", circumflex], ["aeiouy", "äëïöüÿ", diaeresis], ["AEIOU", "ÄËÏÖÜ", diaeresis]]) {
-      [...vowels].forEach((v, i) => map.set(accents[i], [dead, ...map.get(v)]));
+  // A dead key, then a letter it can take; then alone, with Space.
+  const plainChars = [...map.keys()];
+  for (const [mark, stroke] of dead) {
+    for (const c of plainChars) {
+      const made = (c + mark).normalize("NFC");
+      if ([...made].length === 1 && !map.has(made)) map.set(made, [stroke, ...map.get(c)]);
     }
-    // Windows treats these two as dead keys.
-    if (layout === "frwin") for (const c of "~`") map.set(c, [...map.get(c), space]);
+    const alone = SPACING[mark];
+    if (alone && !map.has(alone)) map.set(alone, [stroke, [[], HID.Space]]);
   }
   return map;
 }

@@ -180,7 +180,7 @@ for (const codec of ["dvc", "aspeed"]) {
   // On-screen keyboard.
   await page.locator("#b-osk").click();
   const osk = (c) => page.locator(`#osk [data-code="${c}"]`);
-  expect(await osk("KeyQ").textContent(), "A", "legend of KeyQ");
+  expect((await osk("KeyQ").textContent())[0], "A", "legend of KeyQ");
   expect(await osk("Digit0").textContent(), "à0@", "legend of Digit0");
   await page.locator("#screen").focus();
   expect(await since(() => osk("KeyQ").click()), "key down 0x14, key up 0x14", "on-screen A");
@@ -191,13 +191,19 @@ for (const codec of ["dvc", "aspeed"]) {
   expect(await since(async () => { await osk("AltRight").click(); await osk("Digit0").click(); }), "key down 0xe6, key down 0x27, key up 0x27, key up 0xe6", "AltGr à");
   await osk("KeyA").focus();
   expect(await since(() => page.keyboard.press("Enter")), "key down 0x04, key up 0x04", "on-screen key pressed from a keyboard");
-  await page.locator("#b-more").click();
-  await shot(page, "more");
-  await page.locator("#s-legend").selectOption("us");
-  await page.keyboard.press("Escape");
+  await page.locator("#s-layout").selectOption("us");
   expect(await osk("KeyQ").textContent(), "Q", "QWERTY legend");
   check(await osk("IntlBackslash").count() === 0, "no ISO key in QWERTY");
   await shot(page, "osk-qwerty");
+  await page.locator("#s-layout").selectOption("bepo");
+  expect((await osk("KeyQ").textContent())[0], "B", "BÉPO legend");
+  check((await osk("BracketLeft").textContent()).includes("Z"), "BÉPO Z");
+  await shot(page, "osk-bepo");
+  await page.locator("#s-layout").selectOption("br");
+  check(await osk("IntlRo").count() === 1, "ABNT2 key left of right Shift");
+  await page.locator("#s-layout").selectOption("de");
+  expect((await osk("KeyY").textContent())[0], "Z", "QWERTZ legend");
+  check(await page.locator("#paste-layout").inputValue() === "de", "one layout for keys and typed text");
   await page.locator("#b-osk").click();
 
   // Shortcuts.
@@ -206,8 +212,9 @@ for (const codec of ["dvc", "aspeed"]) {
   expect(await since(() => page.getByRole("button", { name: "Ctrl + Alt + Suppr" }).click(), 500),
     "key down 0xe0, key down 0xe2, key down 0x4c, key up 0x4c, key up 0xe2, key up 0xe0", "Ctrl+Alt+Del");
 
-  // Typed text, for both layouts.
+  // Typed text, in several layouts.
   await page.locator("#b-paste").click();
+  await page.locator("#paste-layout").selectOption("fr");
   await page.locator("#paste-text").fill("aé€ê日");
   check((await page.locator("#paste-warn").textContent()).includes("日"), "character without a key is announced");
   await shot(page, "paste");
@@ -217,6 +224,11 @@ for (const codec of ["dvc", "aspeed"]) {
   await page.locator("#paste-text").fill("aZ|\n");
   expect(await since(async () => { await page.locator("#paste-go").click(); await page.waitForTimeout(900); }),
     "key down 0x04, key up 0x04, key down 0xe1, key down 0x1d, key up 0x1d, key up 0xe1, key down 0xe1, key down 0x31, key up 0x31, key up 0xe1, key down 0x28, key up 0x28", "US text");
+  await page.locator("#paste-layout").selectOption("bepo");
+  await page.locator("#paste-text").fill("bê");
+  expect(await since(async () => { await page.locator("#paste-go").click(); await page.waitForTimeout(900); }),
+    "key down 0x14, key up 0x14, key down 0x64, key up 0x64", "BÉPO text");
+  check(await page.locator("#s-layout").inputValue() === "bepo", "the toolbar follows the dialog");
   await page.locator("#paste-cancel").click();
 
   // Views.
@@ -233,7 +245,6 @@ for (const codec of ["dvc", "aspeed"]) {
   await page.evaluate(() => document.exitFullscreen());
 
   // Files.
-  await page.locator("#b-more").click();
   const before = r.log.length;
   await page.locator("#b-refresh").click();
   await page.waitForTimeout(200);
@@ -330,9 +341,7 @@ for (const [name, opt] of [
     await page.getByRole("button", { name: /F1–F12/ }).click();
     await shot(page, name + "-fn");
     await page.locator("#b-osk").click();
-    await page.locator("#b-more").click();
-    await shot(page, name + "-more");
-    await page.keyboard.press("Escape");
+    await shot(page, name + "-tools");
     const b = await page.locator("#screen").boundingBox();
     const n = r.log.length;
     await page.touchscreen.tap(b.x + b.width / 4, b.y + b.height / 4);

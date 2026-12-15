@@ -202,5 +202,17 @@ Le mode texte (0x87 à 0x89) n'est pas décodé, la page le dit. L'original n'a 
 Les touches passent par position (`KeyboardEvent.code`), donc la disposition du serveur s'applique. Les répétitions sont laissées au
 serveur. Toutes les touches sont relâchées quand l'écran ou la fenêtre perd le focus. Ctrl + Alt + Maj maintenus
 ensemble rendent le clavier à la page (pas de piège clavier). Le verrouillage du clavier est demandé en plein
-écran, là où le navigateur l'a. Texte saisi : français (simple, ou Windows où `~` et `` ` `` sont des
-touches mortes) et US ; le verrouillage majuscules côté serveur n'est pas compensé, la page avertit.
+écran, là où le navigateur l'a.
+
+Un seul réglage dans la barre d'outils, la disposition du clavier du serveur, donne les inscriptions du clavier à
+l'écran et ce que « Taper un texte » frappe. 46 dispositions (US, britannique, internationale, Dvorak, Colemak, AZERTY
+français et ses formes Windows et AFNOR, BÉPO, Ergo‑L, belge, suisses, allemande, nordiques, espagnoles, portugaise et
+brésilienne ABNT2, italienne, d'Europe centrale et de l'Est, turques, grecque, cyrilliques, hébreu) :
+`console/web/layouts.js`, généré par `console/tools/layouts.py` depuis xkeyboard-config via libxkbcommon, rien n'est
+tapé à la main. Windows s'accorde sur les lettres, chiffres et ponctuation ; quelques extras AltGr n'existent que sous
+Linux. Les touches mortes sont suivies : un caractère qu'elles composent (â, ñ, ů…) est tapé touche morte puis lettre.
+Le verrouillage majuscules côté serveur n'est pas compensé, la page avertit.
+
+Quand le port du relais refuse deux fois la connexion (Firefox garde une exception de certificat par port), la page
+arrête d'essayer et montre un bouton qui ouvre la page du relais ; cette page prévient la console (`postMessage`,
+autorisé par l'empreinte de son unique script), qui se connecte aussitôt. Revenir sur l'onglet fait aussi un essai.

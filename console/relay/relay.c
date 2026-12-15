@@ -667,7 +667,7 @@ static void http_answer(const char *status, const char *type, const char *body)
 	snprintf(h, sizeof h,
 		 "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\nCache-Control: no-store\r\n"
 		 "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
-		 "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'\r\n\r\n",
+		 "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-UeJpp8lLTgYsMNCzVK0rBMNvUKXQE4ABErEjjukWo+I='; frame-ancestors 'none'\r\n\r\n",
 		 status, type, (unsigned)strlen(body));
 	ep_write_all(&ws, h, strlen(h));
 	ep_write_all(&ws, body, strlen(body));
@@ -678,7 +678,9 @@ static void http_answer(const char *status, const char *type, const char *body)
 static const char ACCEPTED[] = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">"
 			       "<title>iDRAC console relay</title><style>body{font:16px system-ui,sans-serif;margin:3em auto;max-width:36em;padding:0 1em}</style>"
 			       "</head><body><h1>Console relay</h1><p>The browser accepts the certificate of this port now. Close this tab and go "
-			       "back to the console page: it connects by itself.</p></body></html>\n";
+			       "back to the console page: it connects by itself.</p>"
+			       /* tells the console page that opened this tab, which then connects at once (CSP: by its hash) */
+			       "<script>if(opener){opener.postMessage(\"idrac6-relay-accepted\",\"*\");setTimeout(close,1500)}</script></body></html>\n";
 
 /* Reads the HTTP request and upgrades it. Returns 1 console, 2 media, 3 setting, 0 answered and done. */
 static int ws_accept(void)
