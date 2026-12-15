@@ -10,7 +10,7 @@ chose :
 
     f3c0ef5f2cf522841922334dca9b3fe92066d9dca621984c6e213aa151a38093  firmimg.d6
 
-En garder une copie, ainsi que des réglages, en dehors du serveur. Notre image affiche 2.95 (Build 01) et garde le noyau
+En garder une copie, ainsi que des réglages, en dehors du serveur. Notre image affiche 2.95 (Build 02) et garde le noyau
 et le U-Boot de Dell, octet pour octet ; `firmware/verify.py` le vérifie. L'iDRAC garde deux firmwares (noyau et système de
 fichiers racine) ; une mise à jour écrit celui en attente et le rend actif, si bien que le précédent reste jusqu'à la
 mise à jour suivante.
@@ -28,7 +28,7 @@ mise à jour suivante.
 1. Ouvrir `https://IDRAC/login.html` (nos pages sont ailleurs, celles de Dell gardent leur nom) et se connecter.
 2. Remote Access, iDRAC6, Update (ou `fwupdate.html`) : choisir le `firmimg.d6` de Dell, Upload. Il va dans
    `/mnt/scratchpad`, qui a 58,5 Mo ; environ une minute dans l'émulateur.
-3. La page affiche la version actuelle et la nouvelle, 2.95 (Build 01) et 2.92 (Build 05). Laisser « Preserve Configuration »
+3. La page affiche la version actuelle et la nouvelle, 2.95 (Build 02) et 2.92 (Build 05). Laisser « Preserve Configuration »
    cochée, Next, confirmer.
 4. Environ 3,5 minutes dans l'émulateur (la page avertit de ne pas l'interrompre). L'iDRAC redémarre.
    Ne pas fermer le navigateur entre le téléversement et Next : la page reste alors verrouillée (la mise à jour
@@ -55,6 +55,10 @@ Dans notre image, la commande démarre avec nos bibliothèques, affiche l'aide d
 progress ». `idrac_fwtool` sans arguments se termine par « Segmentation fault », dans le firmware de Dell comme dans le
 nôtre (il n'a pas de texte d'usage) ; il n'a pas été utilisé. Le réseau émulé n'atteint aucun serveur TFTP : la mise à
 jour par cette voie n'est pas prouvée.
+
+Sur les premiers firmwares d'iDRAC6 (le 1.98 par exemple), le client TFTP s'arrête après quelques mégaoctets.
+[idrac6-tftp-workaround](https://github.com/VaylenGit/idrac6-tftp-workaround) flashe alors le même `.d6` en HTTPS, par
+le téléversement de la voie 1, depuis un script Python.
 
 ## 4 et 5. U-Boot
 

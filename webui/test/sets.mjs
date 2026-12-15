@@ -14,7 +14,7 @@ for (const x of csv) ok(SETS[x], `sets.js: ${x}`);
 for (const x of [...WRITABLE, 'setPEF', 'setAllPEFalerts']) ok(csv.includes(x), `csv: ${x}`);
 ok(SETS.user_sshkey_rmv && SETS.LDAPEnableMode, 'names that were missing');
 for (const id of Object.keys(FORMS)) ok(PAGES[id], `form without a page: ${id}`);
-for (const x of ['clearRacLog', 'ADEnabled', 'logout', 'chuser', 'fwUpdate']) ok(!WRITABLE.has(x) && !settable(`${x}:1`), `${x} not writable`);
+for (const x of ['clearRacLog', 'ADEnabled', 'logout', 'chuser', 'firmwareUpdate']) ok(!WRITABLE.has(x) && !settable(`${x}:1`), `${x} not writable`);
 // the requests that are not pairs: only as the original pages make them
 for (const q of ['killSession(12)', 'sendSNMPtrap(1)', 'sendSNMPtrap(8)', 'sendmail(a%40b.c,x%5C%2Cy,iDRAC%20Test%20Email%20Message)', 'PutWorkNotes(a%40020b)', 'vfkPartDetach:3,']) ok(settable(q), `allowed: ${q}`);
 for (const q of ['killSession(a)', 'killSession(1),pwState:1', 'sendSNMPtrap(9)', 'sendSNMPtrap(0)', 'sendmail(a,b,c)', 'sendmail(a,b,iDRAC%20Test%20Email%20Message),x:1', 'PutWorkNotes()', 'PutWorkNotes(a b)', 'PutWorkNotes(a(b))', 'PutWorkNotes(a,b)', 'vfkPartDetach:3', 'vfkPartDetach:3,,', 'vfkPartFoo:1,']) ok(!settable(q), `refused: ${q}`);
@@ -126,7 +126,7 @@ const route = (id) => (PAGES[id].param ? `${id}/2` : id);
 for (const [id, d] of Object.entries(FORMS)) {
   if (PAGES[id].steps) continue; // a wizard: Finish on its last step, tested below
   await go(p, route(id)); const always = !!d.always;
-  if (d.noApply) { ok(await apply(p).count() === 0 && await p.locator('[data-act]').count() > 0, `${id}: actions only`); continue; }
+  if (d.noApply) { if (id !== 'fwupdate') ok(await apply(p).count() === 0 && await p.locator('[data-act]').count() > 0, `${id}: actions only`); continue; }
   if (await apply(p).count() !== 1) { ok(false, `${id}: Apply`); continue; }
   ok(await apply(p).isDisabled() === !always, `${id}: Apply off`);
   for (const q of typeof d.fields === 'function' ? [] : d.fields) { const e = f(p, q.n); if (q.hidden) { eq(await e.count(), 0, `${id}: ${q.n} hidden`); continue; } ok(await e.count() > 0, `${id}: ${q.n} drawn`); if (q.lock) ok(await e.first().isDisabled(), `${id}: ${q.n} locked`); }
@@ -308,6 +308,25 @@ await as(511 - 32); await go(p, 'vkvmconfig'); eq(await f(p, 'kvmEnabled').count
 p = await open(); await post(p, 'data-ameaPresent=0'); await post(p, 'data-scEnabled=1'); await p.context().close(); p = await open(); await go(p, 'remotesyslog'); eq(await apply(p).count(), 0, 'syslog: no card'); await go(p, 'serial'); ok(await f(p, 'racSerialEnabled').isDisabled(), 'smart card: serial'); await go(p, 'services'); ok(await f(p, 'sshEnabled').isDisabled() && await f(p, 'racadmEnabled').isDisabled(), 'smart card: services'); await go(p, 'network'); ok(await f(p, 'ipmiLAN').isDisabled(), 'smart card: IPMI'); await post(p, 'reset'); await p.context().close(); p = await open();
 // session that ends during a save
 await go(p, 'soladv'); await f(p, 'serialOverLanAccInt').fill('58'); await post(p, 'expire'); await apply(p).click(); await until(p, () => document.querySelector('#user')); ok(true, 'login page'); errors.splice(0); await p.context().close();
+// the firmware: upload, check of the image, writing, restart; a file that is not firmware; the standby one
+{
+  const fw = async (name, text) => { const g = await open(); await go(g, 'fwupdate'); await until(g, () => /2\.95 \(Build 02\)/.test(document.querySelector('#content dl')?.textContent));
+    await g.setInputFiles('#fw-file', { name, mimeType: 'application/octet-stream', buffer: Buffer.concat([Buffer.from(text), Buffer.alloc(2 << 20)]) }); return g; };
+  let g = await fw('firmimg.d6', 'image'); ok(/2\.91/.test(await g.textContent('#content dl')), 'firmware: standby version');
+  await g.click('.fwrow .btn.main'); await until(g, () => /2\.95 \(Build 03\)/.test(document.querySelector('.fwstep')?.textContent), 30000); ok(true, 'firmware: new version shown');
+  ok(await g.isChecked('#fw-keep'), 'firmware: configuration kept by default'); g.once('dialog', (d) => d.accept());
+  await g.click('.fwstep .btn.main'); await until(g, () => /restarts/.test(document.querySelector('.fwsay')?.textContent), 30000); ok(true, 'firmware: written, restart announced');
+  const seen = JSON.parse(await post(g, 'seen')).seen.map((x) => x[1]);
+  const want = ['/fwupload/fwupload.esp', '/data?set=fwUpdateState:2', '/data?set=fwUpdate:1', '/data?set=fwUpdateState:4', '/data/fwCancel'];
+  ok(want.every((x, i) => seen.indexOf(x) > (i ? seen.indexOf(want[i - 1]) : -1)), `firmware: Dell's order: ${seen.filter((x) => /fw|set=/.test(x)).join(' ')}`);
+  await g.context().close();
+  g = await fw('firmimg.d6', 'not firmware'); await g.click('.fwrow .btn.main'); await until(g, () => /not an iDRAC6 firmware/.test(document.querySelector('.fwsay')?.textContent), 30000); ok(true, 'firmware: wrong file refused');
+  ok(JSON.parse(await post(g, 'seen')).seen.map((x) => x[1]).slice(-3).includes('/data/fwCancel'), 'firmware: lock given back'); await g.context().close();
+  g = await fw('photo.jpg', 'x'); await g.click('.fwrow .btn.main'); ok(/\.d6/.test(await g.textContent('.fwsay')), 'firmware: only a .d6 is sent');
+  await g.click('text=Roll back to the standby firmware'); await until(g, () => /Standby version/.test(document.querySelector('.fwstep')?.textContent), 30000);
+  g.once('dialog', (d) => d.accept()); await g.click('.fwstep .btn.main'); await until(g, () => /restarts/.test(document.querySelector('.fwsay')?.textContent), 30000);
+  ok(JSON.parse(await post(g, 'seen')).seen.some((x) => x[1] === '/data?set=fwRollback:1,fwUpdateState:4'), 'firmware: rollback as Dell sends it'); await g.context().close();
+}
 // narrow window
 p = await open({ viewport: { width: 390, height: 800 } }); for (const id of Object.keys(FORMS)) { await go(p, route(id)); ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${id}: width`); } await go(p, 'services'); await f(p, 'webTimeout').fill('1'); await apply(p).click(); await shot(p, 'narrow'); await p.context().close();
 p = await open(); await post(p, 'reset'); await p.context().close();

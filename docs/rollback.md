@@ -9,7 +9,7 @@ Dell's file: `firmimg.d6` of 2.92 build 5, 56831032 bytes, not in this repositor
 
     f3c0ef5f2cf522841922334dca9b3fe92066d9dca621984c6e213aa151a38093  firmimg.d6
 
-Keep a copy of it, and of the settings, outside the server. Our image says 2.95 (Build 01) and keeps Dell's kernel
+Keep a copy of it, and of the settings, outside the server. Our image says 2.95 (Build 02) and keeps Dell's kernel
 and U-Boot, byte for byte; `firmware/verify.py` checks that. The iDRAC keeps two firmwares (kernel and root file system);
 an update writes the standby one and makes it active, so the previous one stays until the next update.
 
@@ -26,7 +26,7 @@ an update writes the standby one and makes it active, so the previous one stays 
 1. Open `https://IDRAC/login.html` (our pages are elsewhere, Dell's keep their names) and log in.
 2. Remote Access, iDRAC6, Update (or `fwupdate.html`): choose Dell's `firmimg.d6`, Upload. It goes to `/mnt/scratchpad`,
    which has 58.5 MB; about a minute in the emulator.
-3. The page shows current and new version: 2.95 (Build 01) and 2.92 (Build 05). Leave "Preserve Configuration" checked, Next, confirm.
+3. The page shows current and new version: 2.95 (Build 02) and 2.92 (Build 05). Leave "Preserve Configuration" checked, Next, confirm.
 4. About 3.5 minutes in the emulator (the page warns not to interrupt it). The iDRAC resets.
    Do not close the browser between upload and Next: the page then stays locked (the update belongs to that session); in
    the bench a restart of the iDRAC freed it.
@@ -50,6 +50,9 @@ ours: then use 1.
 In our image the command starts with our libraries, prints Dell's help and answers "not currently in progress".
 `idrac_fwtool` without arguments ends with "Segmentation fault" in Dell's firmware and in ours alike (it has no usage
 text); it was not used. The emulated network reaches no TFTP server: the update by this way is not proved.
+
+On early iDRAC6 firmware (1.98 for one) the TFTP client stops after a few megabytes. [idrac6-tftp-workaround](https://github.com/VaylenGit/idrac6-tftp-workaround)
+then flashes the same `.d6` over HTTPS, through the upload of way 1, from one Python script.
 
 ## 4 and 5. U-Boot
 

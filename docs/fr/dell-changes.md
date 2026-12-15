@@ -7,13 +7,13 @@ d'Appweb 2.4.2 (Mbedthis, open source).** L'application web a été remplacée p
 du firmware ont été mis à jour. Le noyau et U-Boot sont ceux de Dell, octet pour octet, et l'en-tête de l'image aussi,
 sauf la version (`firmware/verify.py`).
 
-## La version : 2.95 (Build 01)
+## La version : 2.95 (Build 02)
 
-Le firmware se présente comme 2.95 (Build 01) ; son nom reste celui de Dell. Les octets de version de l'en-tête de
-l'image (8-10 : majeure, mineure, build) valent 2, 95, 1 au lieu de 2, 92, 5, et la première ligne de `/etc/fw_ver`
-est `2.95.01` au lieu de `2.92.05` (ses autres lignes, la date de compilation, sont celles de Dell). racadm affiche
-alors « Firmware Version = 2.95 », « Firmware Build = 01 », et l'API de données web `fwVersion`
-« 2.95 (Build 01) ». `build.py --only-removal` garde la version de Dell.
+Le firmware se présente comme 2.95 (Build 02) ; son nom reste celui de Dell. Les octets de version de l'en-tête de
+l'image (8-10 : majeure, mineure, build) valent 2, 95, 2 au lieu de 2, 92, 5, et la première ligne de `/etc/fw_ver`
+est `2.95.02` au lieu de `2.92.05` (ses autres lignes, la date de compilation, sont celles de Dell). racadm affiche
+alors « Firmware Version = 2.95 », « Firmware Build = 02 », et l'API de données web `fwVersion`
+« 2.95 (Build 02) ». `build.py --only-removal` garde la version de Dell.
 
 Pourquoi 2.95 et pas un nouveau numéro majeur : le programme de mise à jour de Dell (`/avct/sbin/os`,
 `threadFirmwareUpdate`) ne lit que le numéro mineur de l'en-tête et le compare à ce qu'exige la carte. Il refuse un

@@ -67,7 +67,7 @@ api.onExpired = () => { message = () => t(ERR.expired); showLogin(); };
 api.onStopped = (why_) => { clearTimeout(timer); banner(() => t(ERR[why_] || ERR.stopped)); };
 
 const ctx = {
-  can, busy: () => busy > 0,
+  can, busy: () => busy > 0, api,
   href: (id) => { const { param } = route(); return `#/${id}${PAGES[id]?.param && param ? `/${param}` : ''}`; },
   read: async (names) => { banner(null); try { return await api.get(names); } catch (e) { if (e.code !== 'expired') banner(() => errText(e)); return null; } },
   preview: async (manual) => { try { return await api.preview(manual); } catch (e) { if (manual && e.code !== 'expired') banner(() => errText(e)); return null; } },
@@ -246,10 +246,19 @@ function handoff() {
 }
 let ssoName = false;
 
+const PROJECT = 'https://github.com/Le-Syl21/idrac6-ng', DISCORD = 'https://discord.gg/T37DYHmt2j', SITE = 'https://le-syl21.github.io/idrac6-ng/';
 function staticPage(id) {
-  clearTimeout(timer); turn++; const name = t(id === 'about' ? 'About' : 'Support'); title(name);
-  const text = id === 'about' ? ['These pages are written from scratch, with the organisation of the original ones. Most settings can be changed; network addresses, users, certificates, firmware and power cannot yet.'] : ['No support site is linked here. The documentation of the server is on the site of its maker.'];
-  document.getElementById('content').replaceChildren(h('h1', { tabindex: -1 }, name), ...text.map((x) => h('p', {}, t(x))));
+  clearTimeout(timer); const me = ++turn; const name = t(id === 'about' ? 'About' : 'Support'); title(name);
+  const content = document.getElementById('content');
+  if (id !== 'about') return content.replaceChildren(h('h1', { tabindex: -1 }, name), h('p', {}, t('No support site is linked here. The documentation of the server is on the site of its maker.')));
+  const out = (href, label) => h('a', { href, target: '_blank', rel: 'noopener' }, label);
+  const version = h('dd', {}, '…');
+  content.replaceChildren(h('h1', { tabindex: -1 }, name),
+    h('dl', { class: 'about' }, h('dt', {}, t('Firmware')), version, h('dt', {}, t('Project')), h('dd', {}, 'idrac6-ng')),
+    h('p', {}, t('These pages and the virtual console are written again from scratch in HTML5, with the organisation of the original pages: no Java, no ActiveX, no plug-in. The console reaches the iDRAC over a WebSocket, with keyboard, mouse and virtual media in the browser.')),
+    h('p', {}, t('Everything the original pages do is done here, the firmware update and its rollback included. Dell’s own pages are still there:'), ' ', h('a', { href: '/login.html' }, '/login.html'), '.'),
+    h('p', {}, out(PROJECT, 'GitHub'), ' · ', out(DISCORD, 'Discord'), ' · ', out(lang() === 'fr' ? SITE + 'fr/' : SITE, t('Website'))));
+  api.get(['fwVersion']).then((a) => { if (turn === me) version.textContent = a.get('fwVersion') || '?'; }, () => { if (turn === me) version.textContent = '?'; });
 }
 
 // ---------------------------------------------------------------- pages

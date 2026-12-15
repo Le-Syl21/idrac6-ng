@@ -31,7 +31,7 @@ T = {
         "h1": "idrac6-ng: a modern firmware for the Dell iDRAC6",
         "lead": "Dell's last iDRAC6 firmware, 2.92, with its Java and ActiveX clients replaced by an HTML5 console and web "
                 "pages, and its open-source software brought up to date. Dell's own programs, kernel and boot loader are "
-                "kept. Version 2.95 (Build 01), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the "
+                "kept. Version 2.95 (Build 02), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the "
                 "models Dell lists for 2.92); tried on a real R710 and in an emulator.",
         "btn_release": "Download the .d6 image",
         "btn_demo": "Try the demo",
@@ -106,7 +106,7 @@ T = {
         "h1": "idrac6-ng : un firmware moderne pour l'iDRAC6 de Dell",
         "lead": "Le dernier firmware iDRAC6 de Dell, le 2.92, dont les clients Java et ActiveX sont remplacés par une console "
                 "et des pages web HTML5, et dont les logiciels libres sont mis à jour. Les programmes, le noyau et le "
-                "chargeur de démarrage de Dell sont conservés. Version 2.95 (Build 01), pour les serveurs PowerEdge de 11e génération "
+                "chargeur de démarrage de Dell sont conservés. Version 2.95 (Build 02), pour les serveurs PowerEdge de 11e génération "
                 "(R310, R410, R510, R610, R710, T310, T410, T610 sont les modèles que Dell indique pour le 2.92) ; essayé "
                 "sur un vrai R710 et dans un émulateur.",
         "btn_release": "Télécharger l'image .d6",
@@ -202,7 +202,7 @@ def page(lang):
     alt = "\n".join(f'<link rel="alternate" hreflang="{k}" href="{SITE + v[1]}">' for k, v in LANGS.items())
     alt += f'\n<link rel="alternate" hreflang="x-default" href="{SITE}">'
     ld = ('{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "idrac6-ng", '
-          '"applicationCategory": "Firmware", "operatingSystem": "Dell iDRAC6", "softwareVersion": "2.95.01", '
+          '"applicationCategory": "Firmware", "operatingSystem": "Dell iDRAC6", "softwareVersion": "2.95.02", '
           f'"url": "{url}", "downloadUrl": "{RELEASE}", "inLanguage": "{lang}", '
           f'"description": "{t["desc"].replace(chr(34), chr(39))}"}}')
     langs = "".join(

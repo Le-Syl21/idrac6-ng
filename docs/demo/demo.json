@@ -132,7 +132,7 @@
 "fwUpdate": "<fwUpdate></fwUpdate>\n",
 "fwUpdateState": "<fwUpdateState></fwUpdateState>\n",
 "fwUpdated": "<fwUpdated>Mon Mar 02 2026</fwUpdated>\n",
-"fwVersion": "<fwVersion>2.92.05</fwVersion>\n",
+"fwVersion": "<fwVersion>2.95 (Build 02)</fwVersion>\n",
 "getPEF": "<pefdata><PEFglobal>1</PEFglobal>\n<pefElement><PEFNumber>1</PEFNumber>\n<PEFName>Fan Critical Assert Filter</PEFName>\n<PEFAction>0</PEFAction>\n<PEFAlert>1</PEFAlert>\n</pefElement><pefElement><PEFNumber>3</PEFNumber>\n<PEFName>Battery Warning Assert Filter</PEFName>\n<PEFAction>4</PEFAction>\n<PEFAlert>1</PEFAlert>\n</pefElement><pefElement><PEFNumber>11</PEFNumber>\n<PEFName>Temperature Critical Assert Filter</PEFName>\n<PEFAction>2</PEFAction>\n<PEFAlert>1</PEFAlert>\n</pefElement></pefdata>",
 "handshakingControl": "<handshakingControl></handshakingControl>\n",
 "hostName": "<hostName>demo-server</hostName>\n",

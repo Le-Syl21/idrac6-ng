@@ -62,6 +62,11 @@ export const uploadable = (script, parts) => {
   }
   return files > 0;
 };
+// The firmware: Dell's fwupdate.html posts the image as one part, firmwareUpdate, to its own script. The empty POST without a
+// token is what that page sends before a rollback; /data/fwCancel gives the update lock back.
+export const FWUPLOAD = /^\/fwupload\/fwupload\.esp\?ST1=\w{8,64}$/;
+export const fwImage = (body) => body instanceof FormData && [...body.keys()].join() === 'firmwareUpdate' && body.get('firmwareUpdate') instanceof Blob
+  && body.get('firmwareUpdate').size > 0 && body.get('firmwareUpdate').size <= 64 << 20;
 export const CSV = { sel: '/csvdata?get=eventLogEntriesCSV', rac: '/csvdata?get=racLogEntriesCSV' };
 export const PREVIEW_IMAGE = '/capconsole/scapture0.png';
 // Dell's frame page (ESP): it writes the privileges of the session into its script, CAN_LOGIN ... from session[...]; Dell's pages
@@ -132,6 +137,7 @@ export class Api {
     const gen = this.#generation;
     const run = async () => {
       const ok = (method === 'POST' && path === '/data/login' && body) || (method === 'GET' && (path === '/data/logout' || JNLP.test(path) || RIGHTS.test(path) || TITLE.test(path))) || (method === 'POST' && path === '/chuser' && set && CHUSER.test(body)) || (method === 'GET' && set && (CSR.test(path) || TEXTDIAG.test(path))) || (method === 'POST' && set && body instanceof FormData && UPLOAD.test(path)) || (method === 'POST' && set === 'empty' && body === '' && path === '/data?set=')
+        || (method === 'POST' && set === 'firmware' && ((FWUPLOAD.test(path) && fwImage(body)) || (body === '' && (path === '/fwupload/fwupload.esp' || path === '/data/fwCancel'))))
         || (method === 'POST' && body === '' && (GET.test(path) || PREVIEW.test(path) || (set && path.startsWith('/data?set=') && settable(path.slice(10)))));
       if (!ok || (!set && /[?&,]set=/i.test(path))) throw new ApiError('refused', path);
       if (!open && gen !== this.#generation) throw new ApiError('cancelled');
@@ -140,7 +146,7 @@ export class Api {
       const headers = method === 'POST' && !(body instanceof FormData) ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {};
       if (auto) headers.idracAutoRefresh = '1';
       if (this.#st2 && path !== '/data/login') headers.ST2 = this.#st2;
-      const stop = new AbortController(); const timer = setTimeout(() => stop.abort(), TIMEOUT);
+      const stop = new AbortController(); const timer = setTimeout(() => stop.abort(), set === 'firmware' ? 3600000 : TIMEOUT);
       this.onBusy(true, auto);
       try {
         const r = await fetch(path, { method, headers, body: method === 'POST' ? body : undefined, credentials: 'same-origin',
@@ -285,6 +291,29 @@ export class Api {
     if (a.get('status') !== 'ok') throw new ApiError('server', a.get('statusMessage') || a.get('message') || '');
     const m = a.get('statusMessage'); if (m) throw new ApiError('server', m);
     return a;
+  }
+
+  // The firmware image (Dell's fwupdate.html): its answer is status ok, with receivedBytes; anything else is a refusal.
+  async fwUpload(file) {
+    if (!this.loggedIn) return this.#expired();
+    if (!this.#st1) throw new ApiError('refused', 'fwupload');
+    const body = new FormData(); body.append('firmwareUpdate', file, file.name || 'firmimg.d6');
+    const r = await this.#send('POST', `/fwupload/fwupload.esp?ST1=${this.#st1}`, body, { set: 'firmware' });
+    if (r.status === 401 || r.redirected) return this.#expired();
+    if (r.status !== 200) throw new ApiError('http', String(r.status));
+    let a; try { a = parseAnswer(r.text); } catch { throw new ApiError('badanswer'); }
+    if (a.get('status') !== 'ok') throw new ApiError('server', a.get('statusMessage') || a.get('message') || '');
+    const got = a.get('receivedBytes');
+    if (got !== null && /^\d+$/.test(got.trim()) && +got < file.size) throw new ApiError('server', 'short');
+    return a;
+  }
+
+  // The two firmware requests that are not name:value pairs: before a rollback, and the release of the update lock.
+  async fwPost(path) {
+    if (!this.loggedIn) return this.#expired();
+    const r = await this.#send('POST', path, '', { set: 'firmware' });
+    if (r.status === 401 || r.redirected) return this.#expired();
+    return r.status;
   }
 
   // The empty set that the server certificate page sends after its upload; status ok and no statusMessage.

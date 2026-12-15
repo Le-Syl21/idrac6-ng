@@ -542,6 +542,8 @@ export const FORMS = {
       reset: RESET,
     },
   },
+  // The firmware page (custom.js) sends these itself, in Dell's order; no form.
+  fwupdate: { fields: [], noApply: true, names: ['fwUpdateState', 'fwUpdate', 'fwRollback'], actions: {} },
   diagnostics: { fields: [], noApply: true, right: 256, names: ['iDracReset'], actions: { reset: RESET } },
   sel: { fields: [], noApply: true, right: 8, names: ['clearSEL'], actions: { clear: { build: () => 'clearSEL:1', confirm: () => [CLEAR_LOG] } } },
   // The original page reads the log again 4.5 s later: the iDRAC writes that it was cleared.

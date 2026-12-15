@@ -26,7 +26,7 @@ CSV = {"eventLogEntriesCSV", "racLogEntriesCSV"}
 GET = re.compile(r"get=(?:\w+(?:\([\w.:]*\)|\[(?:auto|manual) \d+\])?)(?:,\w+(?:\([\w.:]*\))?)*\Z")
 
 # The names of site/js/forms.js (a test compares). Off unless the backend says writes.
-SETTABLE = set("""remoteFileshrUser remoteFileshrPwd remoteFileshrImage remoteFileshrAction vfkSDEnable vfkSDInitialize vfkPartID vfkPartLabel vfkPartEmu vfkPartSize
+SETTABLE = set("""fwUpdateState fwUpdate fwRollback remoteFileshrUser remoteFileshrPwd remoteFileshrImage remoteFileshrAction vfkSDEnable vfkSDInitialize vfkPartID vfkPartLabel vfkPartEmu vfkPartSize
  vfkEmptPartCreate vfkPartFormatType vfkPartFormat webEnabled webTimeout sshEnabled sshTimeout telnetEnabled telnetTimeout racadmEnabled snmpEnabled
  snmpCommunityServices asrEnabled scEnabled romDisabled racadmDisabled websslEncryption webHTTPPort webHTTPSPort sshPort telnetPort
  racSerialEnabled racTimeout racRedirectEna racBaud racEscKey racHistBuf racLoginCmd ipmiConMode ipmiBaud ipmiFlow ipmiPrivLevel
@@ -54,6 +54,7 @@ SPECIAL = [re.compile(x, re.A) for x in (r"(killSession)\(\d{1,10}\)", r"(sendSN
            r"(PutWorkNotes)\((?:[\w.~!*'-]|%[0-9A-F]{2}){1,450}\)", r"(vfkPart(?:Detach|ReadOnly|ReadWrite|Attach)):\d{1,10},",
            r"(addiag)\((?:[\w.~!*'@+/-]|%[0-9A-F]{2}){1,1600},(?:[\w.~!*'@+/-]|%[0-9A-F]{2}){1,1600},0\)")]
 UPLOAD = re.compile(r"/upload/(upload|sshkey_upload)\.esp\?ST1=\w{8,64}", re.A)
+FWUPLOAD = re.compile(r"/fwupload/fwupload\.esp\?ST1=\w{8,64}", re.A)
 UPLOAD_PARTS = {"upload": {"caller", "pageCode", "pageId", "pageName", "index", "userId", "userCertificate", "userCACertificate", "serverSSLCertificate", "serverADCACertificate", "krbKeytab", "CertType"},
                 "sshkey_upload": {"caller", "pageCode", "pageId", "pageName", "index", "userId", *(f"{k}{i}" for i in range(1, 5) for k in ("action", "file_usersshkey", "text_usersshkey"))}}
 TE = r"(?:[\w.~!*'()-]|%[0-9A-F]{2})"
@@ -75,6 +76,7 @@ class Fixtures:
     def __init__(self, path, idle):
         self.data = json.loads(Path(path).read_text()); self.sessions = {}; self.idle = idle
         self.log = []; self.fault = None; self.plan = {}; self.setfault = None; self.stuck = set()
+        self.fw = {"progress": None, "image": None}
     def login(self, body):
         q = parse_qs(body, keep_blank_values=True)
         u, p = q.get("user", [""])[0], q.get("password", [""])[0]
@@ -110,6 +112,9 @@ class Fixtures:
             self.data["GetWorkNotes"] = self.data["GetWorkNotes"].replace("</workNoteEntries>", f"<workNoteEntry><wntimestamp>2026-12-04T10:00:00Z</wntimestamp>\n<worknote>{esc(note)}</worknote>\n</workNoteEntry></workNoteEntries>")
             return "<root><status>ok</status></root>"
         if q == "": return "<root><status>ok</status>\n</root>"
+        if q.startswith("fwRollback:"): return "<root><firmwareRollBackStatus>1</firmwareRollBackStatus>\n<status>ok</status></root>"
+        if q == "fwUpdateState:4": self.fw["progress"] = 0
+        if q == "fwUpdateState:2" and self.fw["image"]: self.data["spfwInfo"] = f"<spfwInfo>{self.fw['image'][0]}</spfwInfo>\n<spfwVer>{self.fw['image'][1]}</spfwVer>\n"
         if q.startswith("addiag("):
             # what the emulator answers when the directory service is off
             run = "".join(f"<{n}>{v}</{n}>\n" for n, v in [("DcSRVLookupEnable", "0"), ("GcSRVLookupEnable", "1"), ("adSSOKeytabExists", ""), ("adPingServer", "Passed"), ("adDirServerDNS", "Failed"), ("adDNSLookupDC", ""), ("adDNSLookupGC", ""),
@@ -136,6 +141,10 @@ class Fixtures:
         return "<root><status>ok</status></root>"
     def get(self, names):
         names = [n for i, n in enumerate(names) if n != "user" or i == 0]   # as the real one
+        if "fwProgress" in names and self.fw["progress"] is not None:   # the writing: 50 % a reading, then done
+            self.fw["progress"] = min(100, self.fw["progress"] + 50); done = self.fw["progress"] == 100
+            self.data["fwProgress"] = f"<fwProgress>{self.fw['progress']}</fwProgress>\n"; self.data["firmwareIntStatus"] = f"<firmwareIntStatus>{7 if done else 6}</firmwareIntStatus>\n"
+            if done: self.fw["progress"] = None; self.data["fwUpdateState"] = "<fwUpdateState>0</fwUpdateState>\n"   # it restarts
         planned = {n: (p.pop(0) if len(p) > 1 else p[0]) for n in names if (p := self.plan.get(n))}
         if planned: return "<root>" + "".join(planned.get(n, self.data.get(n, "")) for n in names) + "<status>ok</status>\n</root>\n"
         out = "".join(self.data.get(re.sub(r"\[\w+ \d+\]", "", n), self.data.get(re.sub(r"[(\[].*", "", n), "")) for n in names)
@@ -255,8 +264,21 @@ class H(BaseHTTPRequestHandler):
         if not b.check(self.cookie(), self.headers.get("ST2") or "", False): return self.send(401, "", "text/xml")
         if b"not a certificate" in raw: return self.send(200, "  <root><statusMessage>errorX509LookupLoadFile</statusMessage>\n<status>ok</status>\n  </root>", "text/xml")
         return self.send(200, "  <root><receivedBytes>100</receivedBytes>\n<status>ok</status>\n  </root>", "text/xml")
+    def firmware(self, n):
+        # Dell's fwupdate.html: the image as its one part firmwareUpdate; an empty POST before a rollback; the release of the lock
+        b = self.server.backend; raw = self.rfile.read(n) if 0 <= n <= 64 << 20 else None
+        if raw is None: return self.send(403, "refused: firmware")
+        if not b.check(self.cookie(), self.headers.get("ST2") or "", False): return self.send(401, "", "text/xml")
+        self.server.seen.append(("POST", self.path.split("?")[0], False))
+        if self.path == "/data/fwCancel": b.fw["image"] = None; b.data["fwUpdateState"] = "<fwUpdateState>0</fwUpdateState>\n"; return self.send(200, "<root><firewareCancelStatus>0</firewareCancelStatus><status>ok</status></root>", "text/xml")
+        if not FWUPLOAD.fullmatch(self.path): return self.send(200, "<root><status>ok</status></root>", "text/xml")
+        names = re.findall(rb'\r\nContent-Disposition: form-data; name="([^"]{1,40})"', b"\r\n" + raw)
+        if names != [b"firmwareUpdate"]: self.server.refused.append(self.path); return self.send(403, "refused: firmware parts")
+        b.fw["image"] = ("0", "") if b"not firmware" in raw else ("1", "2.95 (Build 03)")
+        return self.send(200, f"<root><receivedBytes>{n}</receivedBytes>\n<status>ok</status>\n</root>", "text/xml")
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
+        if self.local() and self.may_write and isinstance(self.server.backend, Fixtures) and (FWUPLOAD.fullmatch(self.path) or self.path in ("/fwupload/fwupload.esp", "/data/fwCancel")): return self.firmware(n)
         if self.local() and self.may_write and self.server.backend.writes and UPLOAD.fullmatch(self.path): return self.upload(n)
         body = self.rfile.read(n).decode() if 0 <= n <= 4096 else None
         u = urlsplit(self.path); q = unquote(u.query)

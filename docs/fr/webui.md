@@ -76,10 +76,18 @@ Tests d'annuaire : `data?set=addiag(user,password,0)`, la réponse affichée sou
 Save as demande `GET /textdata?set=addiag(user,password,1 or 2)` et enregistre le texte. L'utilisateur est encodé comme le fait chaque page
 (`escape()` avec la première barre oblique inverse doublée pour Active Directory, `encodeURIComponent` avec ( ) encodées pour LDAP).
 
-Firmware : non reproduit. Notre page firmware montre l'état et les versions avec ses contrôles grisés, et n'a pas de lien vers le
-`fwupdate.html` de Dell ; les pages de Dell sont toujours dans l'image (`/login.html`, ou `/index.html?ST1=` avec le jeton d'une session, vérifié
-dans QEMU), et une mise à jour se fait là. Les séquences de mise à jour et de retour arrière (`fwUpdateState`, `fwUpdate`, `fwRollback`,
-`upload:firmware`) ne sont pas dans forms.js et `api.js` les refuse, comme il refuse `/fwupload`.
+Firmware (depuis la 2.95 Build 02) : la page envoie ce qu'envoie le `fwupdate.html` de Dell, dans son ordre. Mise à jour :
+`get=fwSemStatus,fwUpdateState`, l'image comme seule partie `firmwareUpdate` de `POST /fwupload/fwupload.esp?ST1=` (réponse
+`status` ok, `receivedBytes` au moins égal à la taille du fichier), `set=fwUpdateState:2`, `get=spfwInfo` (1 : un firmware
+d'iDRAC, et sa version `spfwVer`), puis après confirmation `set=fwUpdate:1` (0 sans « Préserver la configuration ») et
+`set=fwUpdateState:4`, et toutes les 2 s `get=fwProgress,fwUpdate,firmwareIntStatus` jusqu'à 100 % ou l'état 7 ; les échecs 8,
+9, 10, 12, 13 sont affichés. Retour arrière : le `POST /fwupload/fwupload.esp` vide, `get=fwSemStatus`,
+`get=fwVersion,rollBackfwVersion` (« Not Available » : rien vers quoi revenir), `set=fwUpdateState:3`, puis
+`set=fwRollback:1,fwUpdateState:4`, dont la réponse porte `firmwareRollBackStatus` 1. Un fichier qui n'est pas un firmware, une
+annulation, la sortie de la page ou la fin de l'écriture rendent le verrou par `POST /data/fwCancel`. Une page ouverte pendant
+l'écriture d'une image (état 4 ou 6) en suit la progression ; un autre état resté est remis à 0, comme le fait la page de Dell.
+`api.js` ne laisse passer que ces requêtes : une partie, un `.d6` d'au plus 64 Mo, le jeton de la session. Les pages de Dell
+sont toujours dans l'image (`/login.html`), avec leur page de mise à jour.
 
 Non fait : l'envoi d'image vFlash (`/vfkupload/vfkupload.vfk`, jusqu'à 4 Go, suivi d'une tâche) et le téléchargement de partition
 (`GET /vfkdownload/LABEL.iso`) : la carte émulée n'est pas prise en charge, protégée en écriture et pleine, si bien qu'on ne peut montrer que l'un ou l'autre marche.
@@ -139,7 +147,7 @@ résultats et autres clients dans docs/fr/compatibility.md.
 
 ## Différences avec l'original
 
-- Non reproduits : mise à jour et retour arrière du firmware (page de Dell, toujours dans l'image), envoi d'image vFlash et téléchargement de partition (voir Écritures).
+- Non reproduits : envoi d'image vFlash et téléchargement de partition (voir Écritures).
 - Les domaines utilisateur Active Directory sont un champ texte, un par ligne, au lieu d'une liste avec Add, Edit et Delete ; mêmes contrôles.
 - Les groupes de rôles des assistants sont des étapes à part après le tableau des groupes, et non des pages ouvertes depuis celui-ci ; une étape de groupe n'est vérifiée par Next
   que si l'un de ses champs a été modifié (l'original vérifie le groupe dont la page a été ouverte).

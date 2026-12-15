@@ -41,11 +41,21 @@ const dellIndex = (r) => '<html><head><script type="text/javascript">\n' + CANS.
 
 function get(names) {
   names = names.filter((n, i) => n !== 'user' || i === 0); // as the real one
+  if (names.includes('fwProgress') && fw.progress !== null) { // the writing, simulated: 25 % a reading, then the "restart"
+    fw.progress = Math.min(100, fw.progress + 25);
+    data.fwProgress = `<fwProgress>${fw.progress}</fwProgress>\n`; data.firmwareIntStatus = `<firmwareIntStatus>${fw.progress === 100 ? 7 : 6}</firmwareIntStatus>\n`;
+    if (fw.progress === 100) { fw.progress = null; data.fwUpdateState = '<fwUpdateState>0</fwUpdateState>\n'; }
+  }
   const out = names.map((n) => data[n.replace(/\[\w+ \d+\]/, '')] ?? data[n.replace(/[([].*/, '')] ?? '').join('');
   return `<root>${out}<status>ok</status>\n</root>\n`;
 }
 
+// The firmware page: nothing is written; the demo keeps its version.
+const fw = { progress: null, image: null };
 function set(q) {
+  if (q.startsWith('fwRollback:')) return '<root><firmwareRollBackStatus>1</firmwareRollBackStatus>\n<status>ok</status></root>';
+  if (q === 'fwUpdateState:4') fw.progress = 0;
+  if (q === 'fwUpdateState:2' && fw.image) data.spfwInfo = `<spfwInfo>${fw.image}</spfwInfo>\n<spfwVer>2.95 (Build 02)</spfwVer>\n`;
   if (q.startsWith('sendmail(')) return '<root><testStatus>1</testStatus><status>ok</status></root>';
   let m;
   if ((m = /^killSession\((\d+)\)$/.exec(q))) {
@@ -127,6 +137,12 @@ export async function demoFetch(path, { method = 'GET', headers = {}, body } = {
   }
   if (p === '/bindata') return reply('-----BEGIN CERTIFICATE REQUEST-----\nMIIBdemo\n-----END CERTIFICATE REQUEST-----\n', 200, 'application/octet-stream');
   if (p === '/textdata') return reply('Test Results\n\nDemo: no directory server is contacted.\n', 200, 'text/plain');
+  if (p === '/data/fwCancel') { fw.image = null; data.fwUpdateState = '<fwUpdateState>0</fwUpdateState>\n'; return reply('<root><status>ok</status></root>'); }
+  if (p === '/fwupload/fwupload.esp') {
+    const f = body instanceof FormData ? body.get('firmwareUpdate') : null;
+    if (f) fw.image = f.size > 50e6 ? '1' : '0'; // a .d6 of the right size is "accepted"
+    return reply(`<root>${f ? `<receivedBytes>${f.size}</receivedBytes>\n` : ''}<status>ok</status>\n</root>`);
+  }
   if (p.startsWith('/upload/')) return reply('  <root><receivedBytes>100</receivedBytes>\n<status>ok</status>\n  </root>');
   if (p === '/chuser') return chuser(body);
   if (p === '/data' && query.startsWith('set=')) return reply(set(query.slice(4)));

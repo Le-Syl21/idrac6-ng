@@ -192,3 +192,12 @@ pre { border:1px solid var(--line); background:var(--zebra); padding:10px; overf
 .outcome.ok, .outcome.warn, .outcome.err { border:1px solid var(--line); border-left:4px solid var(--ok); padding:6px 10px; } .outcome.warn { border-left-color:var(--warn); } .outcome.err { border-left-color:var(--crit); }
 .outcome.busy { display:flex; gap:8px; align-items:center; }
 .ask { border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); max-width:440px; padding:14px 18px; } .ask::backdrop { background:rgb(0 0 0 / .45); } .ask h2 { margin:0 0 8px; font-size:14px; }
+/* About: the firmware running, then what these pages are */
+dl.about { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 16px; }
+dl.about dt { font-weight: 600; }
+dl.about dd { margin: 0; }
+/* Firmware update */
+.fwstep { display: grid; gap: 12px; margin: 12px 0; }
+.fwrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fwsay { font-weight: 600; min-height: 1.4em; }
+.fwsay.bad { color: var(--errline); }

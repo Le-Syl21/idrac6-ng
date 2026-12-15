@@ -76,10 +76,17 @@ Directory tests: `data?set=addiag(user,password,0)`, the answer shown as the res
 Save as asks `GET /textdata?set=addiag(user,password,1 or 2)` and saves the text. The user is encoded as each page does
 (`escape()` with the first backslash doubled for Active Directory, `encodeURIComponent` with ( ) encoded for LDAP).
 
-Firmware: not reproduced. Our firmware page shows the state and versions with its controls greyed, and has no link to Dell's
-`fwupdate.html`; Dell's pages are still in the image (`/login.html`, or `/index.html?ST1=` with the token of a session, checked
-in QEMU), and an update is made there. The update and rollback sequences (`fwUpdateState`, `fwUpdate`, `fwRollback`,
-`upload:firmware`) are not in forms.js and `api.js` refuses them, as it refuses `/fwupload`.
+Firmware (since 2.95 Build 02): the page sends what Dell's `fwupdate.html` sends, in its order. Update: `get=fwSemStatus,fwUpdateState`,
+the image as the one part `firmwareUpdate` of `POST /fwupload/fwupload.esp?ST1=` (its answer `status` ok, `receivedBytes` at least
+the size of the file), `set=fwUpdateState:2`, `get=spfwInfo` (1: an iDRAC firmware, then its version `spfwVer`), then after the
+confirmation `set=fwUpdate:1` (0 without "Preserve configuration") and `set=fwUpdateState:4`, and every 2 s
+`get=fwProgress,fwUpdate,firmwareIntStatus` until 100 % or status 7; failures 8, 9, 10, 12, 13 are shown. Rollback: the empty
+`POST /fwupload/fwupload.esp`, `get=fwSemStatus`, `get=fwVersion,rollBackfwVersion` ("Not Available": nothing to go back to),
+`set=fwUpdateState:3`, then `set=fwRollback:1,fwUpdateState:4`, whose answer has `firmwareRollBackStatus` 1. A file that is not
+firmware, a Cancel, leaving the page or the end of the writing give the lock back with `POST /data/fwCancel`. A page opened while
+an image is being written (state 4 or 6) follows its progress; another state left over is set back to 0, as Dell's page does.
+`api.js` lets only these requests through: one part, a `.d6` of at most 64 MB, the session's token. Dell's pages are still in
+the image (`/login.html`), and their update page with them.
 
 Not done: the vFlash image upload (`/vfkupload/vfkupload.vfk`, up to 4 GB, followed by a job) and the partition download
 (`GET /vfkdownload/LABEL.iso`): the emulated card is not supported, write-protected and full, so neither can be shown to work.
@@ -139,7 +146,7 @@ results and other clients in docs/compatibility.md.
 
 ## Differences with the original
 
-- Not reproduced: firmware update and rollback (Dell's page, still in the image), vFlash image upload and partition download (see Writes).
+- Not reproduced: vFlash image upload and partition download (see Writes).
 - The Active Directory user domains are a text field, one per line, instead of a list with Add, Edit and Delete; the same checks.
 - Wizard role groups are steps of their own after the group table, not pages opened from it; a group step is checked by Next
   only when one of its fields was changed (the original checks the group whose page was opened).

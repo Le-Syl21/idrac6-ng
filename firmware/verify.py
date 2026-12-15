@@ -5,6 +5,10 @@ import hashlib, struct, sys, zlib
 from pathlib import Path
 
 import cramfs
+import re
+
+# build.py's VERSION, read as text: build.py runs when imported
+VERSION = tuple(int(x) for x in re.search(r"^VERSION = \((\d+), (\d+), (\d+)\)", (Path(__file__).parent / "build.py").read_text(), re.M).groups())
 
 DELL_SHA256 = "f3c0ef5f2cf522841922334dca9b3fe92066d9dca621984c6e213aa151a38093"
 PART = {"kernel": 8 << 20, "rootfs": 56 << 20, "uboot": 512 << 10}
@@ -48,7 +52,7 @@ for x in (a, b):  # CRC, total size, offset + size + CRC of rootfs, offset of ub
     x[8:11] = bytes(3)  # version, checked below
 check(a == b, "header: nothing else differs (platform, reserved bytes)")
 ours = hn[8:12] != ho[8:12]
-check(hn[8:12] in (ho[8:12], bytes((2, 95, 1, 0))), "header: version bytes " + hn[8:12].hex() + (" (ours, 2.95 build 01)" if ours else " (Dell's)"))
+check(hn[8:12] in (ho[8:12], bytes((*VERSION, 0))), "header: version bytes " + hn[8:12].hex() + (" (ours, %d.%02d build %02d)" % VERSION if ours else " (Dell's)"))
 # Dell's updater reads only the minor number (byte 9): 40 or less hangs on revision II boards, below 65 is refused
 # with Westmere CPUs, 79 or less is refused when downgrades are blocked. Above Dell's 92 passes everywhere.
 check(hn[9] >= 92, f"header: minor number {hn[9]}, accepted by Dell's updater on every board (needs 92 or more)")

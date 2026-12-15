@@ -7,12 +7,12 @@ open source).** The web application was replaced by ours, and the open-source so
 updated. The kernel and U-Boot are Dell's, byte for byte, and so is the image header except the version
 (`firmware/verify.py`).
 
-## The version: 2.95 (Build 01)
+## The version: 2.95 (Build 02)
 
-The firmware calls itself 2.95 (Build 01); its name stays Dell's. The image header's version bytes (8-10: major,
-minor, build) are 2, 95, 1 instead of 2, 92, 5, and the first line of `/etc/fw_ver` is `2.95.01` instead of
+The firmware calls itself 2.95 (Build 02); its name stays Dell's. The image header's version bytes (8-10: major,
+minor, build) are 2, 95, 2 instead of 2, 92, 5, and the first line of `/etc/fw_ver` is `2.95.02` instead of
 `2.92.05` (its other lines, the build date, are Dell's). racadm then shows "Firmware Version = 2.95", "Firmware
-Build = 01", and the web data API `fwVersion` "2.95 (Build 01)". `build.py --only-removal` keeps Dell's version.
+Build = 02", and the web data API `fwVersion` "2.95 (Build 02)". `build.py --only-removal` keeps Dell's version.
 
 Why 2.95 and not a new major number: Dell's own updater (`/avct/sbin/os`, `threadFirmwareUpdate`) reads only the
 header's minor number and compares it with what the board needs. It refuses a minor of 79 or less when

@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <link rel="stylesheet" href="style.css?v=2">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "idrac6-ng", "applicationCategory": "Firmware", "operatingSystem": "Dell iDRAC6", "softwareVersion": "2.95.01", "url": "https://le-syl21.github.io/idrac6-ng/", "downloadUrl": "https://github.com/Le-Syl21/idrac6-ng/releases/latest", "inLanguage": "en", "description": "A modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's 2.92: HTML5 console and web pages instead of Java and ActiveX, OpenSSH 10, updated open-source packages, Active Directory and single sign-on. Flashed and rolled back with Dell's own update page."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "idrac6-ng", "applicationCategory": "Firmware", "operatingSystem": "Dell iDRAC6", "softwareVersion": "2.95.02", "url": "https://le-syl21.github.io/idrac6-ng/", "downloadUrl": "https://github.com/Le-Syl21/idrac6-ng/releases/latest", "inLanguage": "en", "description": "A modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's 2.92: HTML5 console and web pages instead of Java and ActiveX, OpenSSH 10, updated open-source packages, Active Directory and single sign-on. Flashed and rolled back with Dell's own update page."}</script>
 </head>
 <body>
 <header class="site"><div class="wrap">
@@ -28,7 +28,7 @@
 </div></header>
 <main><div class="wrap">
 <h1>idrac6-ng: a modern firmware for the Dell iDRAC6</h1>
-<p class="lead">Dell&#x27;s last iDRAC6 firmware, 2.92, with its Java and ActiveX clients replaced by an HTML5 console and web pages, and its open-source software brought up to date. Dell&#x27;s own programs, kernel and boot loader are kept. Version 2.95 (Build 01), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the models Dell lists for 2.92); tried on a real R710 and in an emulator.</p>
+<p class="lead">Dell&#x27;s last iDRAC6 firmware, 2.92, with its Java and ActiveX clients replaced by an HTML5 console and web pages, and its open-source software brought up to date. Dell&#x27;s own programs, kernel and boot loader are kept. Version 2.95 (Build 02), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the models Dell lists for 2.92); tried on a real R710 and in an emulator.</p>
 <p><a class="btn" href="https://github.com/Le-Syl21/idrac6-ng/releases/latest">Download the .d6 image</a> <a class="btn ghost" href="demo/">Try the demo</a> <a class="btn ghost" href="https://github.com/Le-Syl21/idrac6-ng/tree/main/docs">Documentation</a> <a class="btn ghost" href="https://discord.gg/4CFgD3GWME">Ask on Discord</a></p>
 
 <h2>What it brings</h2>
@@ -57,8 +57,8 @@
 <tbody>
 <tr><td>Linux kernel</td><td>2.6.23.1</td><td>the same, byte for byte</td><td class="mark">✅</td></tr>
 <tr><td>U-Boot</td><td>1.2.0 (Avocent 1.13.8)</td><td>the same, byte for byte</td><td class="mark">✅</td></tr>
-<tr><td>Image header</td><td>2.92 build 5</td><td>the same but the version bytes: 2.95 build 1</td><td class="mark">🔧</td></tr>
-<tr><td><code>/etc/fw_ver</code></td><td><code>2.92.05</code></td><td>first line <code>2.95.01</code> (the build date lines stay Dell&#x27;s)</td><td class="mark">🔧</td></tr>
+<tr><td>Image header</td><td>2.92 build 5</td><td>the same but the version bytes: 2.95 build 2</td><td class="mark">🔧</td></tr>
+<tr><td><code>/etc/fw_ver</code></td><td><code>2.92.05</code></td><td>first line <code>2.95.02</code> (the build date lines stay Dell&#x27;s)</td><td class="mark">🔧</td></tr>
 <tr><td>glibc</td><td>2.3.6 (LinuxThreads)</td><td>unchanged</td><td class="mark">✅</td></tr>
 <tr><td>OpenSSH (sshd, ssh-keygen, ssh, scp, sftp, sftp-server)</td><td>7.4</td><td>10.6p2, OpenSSL 3.5.10 static inside; Dell&#x27;s login flow ported</td><td class="mark">⬆️</td></tr>
 <tr><td>OpenSSH <code>sshd-session</code>, <code>sshd-auth</code></td><td>none</td><td>added (OpenSSH 10)</td><td class="mark">➕</td></tr>

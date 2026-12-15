@@ -107,7 +107,7 @@ export const LABELS = {
   users: USERS.map((l, i) => [l, ['id', 'enabled', 'name', 'privileges', 'lanPriv', 'serialPriv', 'solEnabled'][i]]),
   userEdit: USER, adTest: AD.map(([l, n]) => [l, n]), ldapTest: LDAP.map(([l, n]) => [l, n]), adLog: [['Test log', 'adTestLog']], ldapLog: [['Test log', 'adTestLog']], amperage: [['Location'], ['Reading', 'ampReading1']],
   graphSettings: [['Graph period'], ...PERIOD.map((l) => [l, 'powergraphdata', 'Graph period'])], graphWatts: [], graphAmps: [], vfkNote: [],
-  lcd: [['Text', 'lcdText'], ['Colour', 'lcdColor'], ['Blinking', 'lcdBlink']], diag: [['Command', `${Object.keys(DIAG).join(' ')} ${Object.values(DIAG).map(([n]) => n).join(' ')}`], ['Submit'], ['Clear']],
+  lcd: [['Text', 'lcdText'], ['Colour', 'lcdColor'], ['Blinking', 'lcdBlink']], fwupdate: [['Running firmware', 'fwVersion'], ['Standby firmware', 'rollBackfwVersion'], ['Upload'], ['Roll back to the standby firmware'], ['Preserve configuration']], diag: [['Command', `${Object.keys(DIAG).join(' ')} ${Object.values(DIAG).map(([n]) => n).join(' ')}`], ['Submit'], ['Clear']],
 };
 
 // --- the port of the console relay, beside Dell's console port (relayport.js)
@@ -119,7 +119,117 @@ export const relayCheck = (q, a) => (!/^\d{1,5}$/.test(q) || +q < 1 || +q > 6553
   : DELL_PORTS.some((n) => portNum((a.get(n) ?? '').trim()) === +q) ? 'Another service already uses this port.' : null);
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
+// --- the firmware update, as Dell's fwupdate.html does it: upload, check of the image, writing, or a switch to the standby one
+const FW_FAIL = { 8: 'The update was stopped.', 9: 'The update failed.', 10: 'The image could not be verified.', 12: 'The iDRAC is not in recovery mode.', 13: 'This version cannot be installed over the running one.' };
+const RESTART = 'The iDRAC restarts with the firmware that was written; this session ends. Log in again in about three minutes.';
+let fwOwner = false;
+const fwRelease = async (api) => { if (fwOwner) { fwOwner = false; try { await api.fwPost('/data/fwCancel'); } catch { /* the iDRAC restarts */ } } };
+const fwLeave = (api) => { const go = () => { if (!location.hash.startsWith('#/fwupdate')) { fwRelease(api); removeEventListener('hashchange', go); } }; addEventListener('hashchange', go); addEventListener('pagehide', () => fwRelease(api), { once: true }); };
+const kb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+
+function fwPage(view) {
+  const api = view.ctx.api, me = Symbol('fw'); fwPage.turn = me;
+  const live = () => fwPage.turn === me && location.hash.startsWith('#/fwupdate');
+  const say = h('p', { class: 'fwsay', role: 'status', 'aria-live': 'polite' }), cur = h('dd', {}, '…'), standby = h('dd', {}, '…');
+  const tell = (x, bad = false) => { say.textContent = x ? t(x) : ''; say.classList.toggle('bad', bad); };
+  const file = h('input', { type: 'file', id: 'fw-file', accept: '.d6,application/octet-stream' });
+  const keep = h('input', { type: 'checkbox', id: 'fw-keep', checked: true });
+  const step = h('div', { class: 'fwstep' });
+  const btn = (label, onclick, main = false) => h('button', { type: 'button', class: main ? 'btn main' : 'btn plain', onclick }, t(label));
+  const can = view.ctx.can(2);
+  const fail = (e) => { if (!live()) return; fwRelease(api); tell(e?.code === 'server' && e.detail === 'short' ? 'The iDRAC received only part of the file: nothing was written.' : e?.code === 'server' ? 'The iDRAC refused the file.' : e?.code === 'network' ? 'The iDRAC did not answer.' : 'The iDRAC refused the request.', true); first(); };
+  const read = async () => { try { const a = await api.get(['fwVersion', 'rollBackfwVersion']); cur.textContent = a.get('fwVersion') || '?'; const r = a.get('rollBackfwVersion'); standby.textContent = !r || r === 'Not Available' ? t('none') : r; return a; } catch { return null; } };
+
+  // Step 1: a file to send, or the standby firmware
+  const first = () => {
+    if (!can) { step.replaceChildren(h('p', {}, t('Your user may not configure the iDRAC.'))); return; }
+    step.replaceChildren(h('div', { class: 'fwrow' }, h('label', { for: 'fw-file' }, t('Firmware image (firmimg.d6)')), file, btn('Upload', upload, true)),
+      h('div', { class: 'fwrow' }, btn('Roll back to the standby firmware', rollback)));
+  };
+  // Step 2: the iDRAC checked the image; its version against the running one
+  const second = (label, now, next, go) => step.replaceChildren(
+    h('dl', { class: 'about' }, h('dt', {}, t('Current version')), h('dd', {}, now || '?'), h('dt', {}, t(label)), h('dd', {}, next || '?')),
+    h('div', { class: 'fwrow' }, keep, h('label', { for: 'fw-keep' }, t('Preserve configuration'))),
+    h('div', { class: 'fwrow' }, btn(label === 'New version' ? 'Update' : 'Roll back', go, true), btn('Cancel', () => { fwRelease(api); tell(''); first(); })));
+
+  async function upload() {
+    const f = file.files?.[0]; if (!f) return tell('Choose a file.', true);
+    if (!/\.d6$/i.test(f.name) || f.size < 1048576 || f.size > 64 << 20) return tell('Choose the firmware image, a .d6 file of about 56 MB.', true);
+    step.replaceChildren(); const t0 = Date.now(); let tick = 0;
+    const show = () => { say.textContent = `${t('Uploading')} ${kb(f.size)}… ${Math.round((Date.now() - t0) / 1000)} s`; };
+    try {
+      await api.get(['fwVersion', 'fwSemStatus', 'fwUpdateState']); fwOwner = true; fwLeave(api);
+      show(); tick = setInterval(show, 1000);
+      await api.fwUpload(f); clearInterval(tick);
+      await api.set('fwUpdateState:2', { answers: ['fwUpdateState'] });
+      const a = await api.get(['fwVersion', 'spfwInfo']);
+      if (!live()) return;
+      if (a.get('spfwInfo') !== '1') { fwRelease(api); tell('This file is not an iDRAC6 firmware image: nothing was written.', true); return first(); }
+      tell(`${t('Upload complete.')} ${Math.round((Date.now() - t0) / 1000)} s`);
+      second('New version', a.get('fwVersion'), a.get('spfwVer'), write);
+    } catch (e) { clearInterval(tick); fail(e); }
+  }
+  async function write() {
+    if (!confirm(t('The firmware is written now; the iDRAC then restarts. Do not cut its power until it answers again. Go on?'))) return;
+    const ans = { answers: ['fwUpdate', 'fwUpdateState', 'firmwareIntStatus', 'fwProgress'] };
+    step.replaceChildren(); say.textContent = `${t('Writing the firmware…')} 0 %`; say.classList.remove('bad');
+    try { await api.set(`fwUpdate:${keep.checked ? 1 : 0}`, ans); await api.set('fwUpdateState:4', ans); } catch (e) { return fail(e); }
+    progress();
+  }
+  // Every 2 s, as Dell's page; an iDRAC that stops answering is restarting.
+  async function progress() {
+    let misses = 0;
+    while (live()) {
+      await pause(2000);
+      let a; try { a = await api.get(['fwProgress', 'fwUpdate', 'firmwareIntStatus']); misses = 0; } catch (e) { if (e.code === 'expired' || ++misses >= 3) return done(); continue; }
+      const st = parseInt(a.get('firmwareIntStatus'), 10), pc = parseInt(a.get('fwProgress'), 10);
+      if (FW_FAIL[st]) { fwRelease(api); tell(FW_FAIL[st], true); return first(); }
+      if (st === 7 || st === 11 || pc >= 100) { await fwRelease(api); return done(); }
+      if (!Number.isNaN(pc)) say.textContent = `${t('Writing the firmware…')} ${pc} %`;
+    }
+  }
+  function done() { fwOwner = false; tell(RESTART); step.replaceChildren(h('p', {}, h('a', { href: location.pathname }, t('Log in again')))); api.forget(); }
+
+  async function rollback() {
+    step.replaceChildren(); tell('Reading the standby firmware…');
+    try {
+      await api.fwPost('/fwupload/fwupload.esp'); await api.get(['fwVersion', 'fwSemStatus']); fwOwner = true; fwLeave(api);
+      const a = await read(); if (!live()) return;
+      const r = a?.get('rollBackfwVersion');
+      if (!r || r === 'Not Available') { fwRelease(api); tell('There is no standby firmware to go back to.', true); return first(); }
+      setTimeout(() => { if (fwOwner) api.set('fwUpdateState:3', { answers: ['fwUpdateState'] }).catch(() => {}); }, 2000);
+      tell(''); second('Standby version', a.get('fwVersion'), r, switchTo);
+    } catch (e) { fail(e); }
+  }
+  async function switchTo() {
+    if (!confirm(t('The iDRAC switches to the standby firmware and restarts. Go on?'))) return;
+    step.replaceChildren(); tell('Switching…');
+    try {
+      const a = await api.set(`fwRollback:${keep.checked ? 1 : 0},fwUpdateState:4`, { answers: ['firmwareRollBackStatus', 'fwUpdateState'] });
+      if (a.get('firmwareRollBackStatus') !== null && a.get('firmwareRollBackStatus') !== '1') { fwRelease(api); tell('The rollback failed.', true); return first(); }
+      done();
+    } catch (e) { fail(e); }
+  }
+
+  // An update already being written (another session, or this page reloaded): its progress; a lock left by a page that was
+  // closed is cleared, as Dell's page does.
+  (async () => {
+    await read();
+    let a; try { a = await api.get(['fwVersion', 'fwSemStatus', 'fwUpdateState']); } catch { a = null; }
+    if (!live()) return;
+    const st = parseInt(a?.get('fwUpdateState') ?? '0', 10);
+    if (st === 4 || st === 6) { tell('An update is being written…'); return progress(); }
+    if (st > 0 && can) { try { await api.set('fwUpdateState:0', { answers: ['fwUpdateState'] }); } catch { /* shown by the next request */ } }
+    first();
+  })();
+  return [h('dl', { class: 'about' }, h('dt', {}, t('Running firmware')), cur, h('dt', {}, t('Standby firmware')), standby),
+    h('p', { class: 'note' }, t('The iDRAC keeps two firmwares: an update is written over the standby one, which then starts; the running one becomes the standby.')),
+    step, say,
+    h('p', { class: 'note' }, t('Dell’s own update page is still there:'), ' ', h('a', { href: '/login.html' }, '/login.html'), ', Remote Access, iDRAC6, Update.')];
+}
+
 export const CUSTOM = {
+  fwupdate: fwPage,
   // A row: the port in use; with o.edit, the setting, saved by its own button.
   relayPort(view, o) {
     const id = view.uid('f'), label = t(o.label), edit = !!o.edit && !!view.form && view.ctx.can(2);

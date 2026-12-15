@@ -15,11 +15,11 @@ import cramfs, mkfirmimg
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "work/pkg/out"
-# Our firmware's version: 2.95 (Build 01), in the header (major, minor, build) and in /etc/fw_ver as Dell writes it
-# ("2.95.01"). Dell's updater (avct/sbin/os, threadFirmwareUpdate) compares only the header's minor number with what
+# Our firmware's version: 2.95 (Build 02), in the header (major, minor, build) and in /etc/fw_ver as Dell writes it
+# ("2.95.02"). Dell's updater (avct/sbin/os, threadFirmwareUpdate) compares only the header's minor number with what
 # the board needs: above 79 (downgrade block), above 40 on a system revision II board (else it gives up silently and
 # the update hangs at 10 %), and at least 65 with Westmere CPUs (/tmp/minfwver). So the minor stays above Dell's 92.
-VERSION = (2, 95, 1)
+VERSION = (2, 95, 2)
 PART = {"kernel": 8 << 20, "rootfs": 56 << 20}  # U-Boot 1.70, wpcm450_fwupgrade.h
 
 WWW = b"usr/local/www/"

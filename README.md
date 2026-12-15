@@ -5,7 +5,7 @@
 ## <a name="english"></a><img src=".github/flags/gb.svg" height="14" alt="GB"> English
 
 **idrac6-ng is a modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's last firmware,
-2.92 (which Dell lists for the R310, R410, R510, R610, R710, T310, T410 and T610).** It calls itself version 2.95 (Build 01).
+2.92 (which Dell lists for the R310, R410, R510, R610, R710, T310, T410 and T610).** It calls itself version 2.95 (Build 02).
 It has been tried in an emulator and flashed on four real servers: three R710 and an R510.
 
 **Website: [le-syl21.github.io/idrac6-ng](https://le-syl21.github.io/idrac6-ng/)** · **Download:
@@ -55,8 +55,8 @@ Full details: [docs/dell-changes.md](docs/dell-changes.md) and [docs/packages.md
 |---|---|---|---|
 | Linux kernel | 2.6.23.1 | the same, byte for byte | ✅ |
 | U-Boot | 1.2.0 (Avocent 1.13.8) | the same, byte for byte | ✅ |
-| Image header | 2.92 build 5 | the same but the version bytes: 2.95 build 1 | 🔧 |
-| `/etc/fw_ver` | `2.92.05` | first line `2.95.01` (the build date lines stay Dell's) | 🔧 |
+| Image header | 2.92 build 5 | the same but the version bytes: 2.95 build 2 | 🔧 |
+| `/etc/fw_ver` | `2.92.05` | first line `2.95.02` (the build date lines stay Dell's) | 🔧 |
 | glibc | 2.3.6 (LinuxThreads) | unchanged | ✅ |
 | OpenSSH (sshd, ssh-keygen, ssh, scp, sftp, sftp-server) | 7.4 | 10.6p2, OpenSSL 3.5.10 static inside; Dell's login flow ported | ⬆️ |
 | OpenSSH `sshd-session`, `sshd-auth` | none | added (OpenSSH 10) | ➕ |
@@ -113,8 +113,16 @@ Use Dell's own firmware update page; nothing else is needed.
 3. Leave "Preserve Configuration" checked, Next, confirm. Writing takes a few minutes; do not interrupt it.
    The iDRAC resets and comes back with the new firmware. Your settings, users and SSH keys are kept.
 
+From idrac6-ng 2.95 (Build 02) on, our own pages do the same: Update tab, Firmware update. They also show the running and
+the standby firmware, and the Rollback switches to the standby one.
+
 On a real R710: upload 3 min 20 s, writing 4 min, SSH answers about 2 minutes after the reset. Flashed from Dell's
 2.90 and 2.92 on R710s of both system revisions (I and II) and on an R510 with Westmere processors.
+
+Without a browser, or from an old firmware: [idrac6-tftp-workaround](https://github.com/VaylenGit/idrac6-tftp-workaround)
+(one Python script, MIT, by VaylenGit) sends the `.d6` through the same web upload as Dell's page, starts the writing,
+waits for the reset and checks the version that comes back. Its author wrote it for early iDRAC6 firmware such as 1.98,
+whose TFTP client breaks `racadm fwupdate` after a few megabytes: it is a way to reach Dell's 2.92 first, then ours.
 
 ### Going back to Dell's firmware
 
@@ -194,7 +202,7 @@ firmware and your settings at hand, and do not flash a server you cannot afford 
 
 **idrac6-ng est un firmware modernisé pour l'iDRAC6 de Dell des serveurs PowerEdge de 11e génération, construit sur le
 dernier firmware de Dell, le 2.92 (que Dell indique pour les R310, R410, R510, R610, R710, T310, T410 et T610).** Il
-porte le numéro de version 2.95 (Build 01). Il a été essayé dans un émulateur et flashé sur quatre vrais serveurs : trois R710 et un R510.
+porte le numéro de version 2.95 (Build 02). Il a été essayé dans un émulateur et flashé sur quatre vrais serveurs : trois R710 et un R510.
 
 **Site : [le-syl21.github.io/idrac6-ng/fr/](https://le-syl21.github.io/idrac6-ng/fr/)** · **Téléchargement :
 [dernière version](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (l'image `.d6` prête à flasher) ·
@@ -247,8 +255,8 @@ Tous les détails : [docs/fr/dell-changes.md](docs/fr/dell-changes.md) et [docs/
 |---|---|---|---|
 | Noyau Linux | 2.6.23.1 | le même, octet pour octet | ✅ |
 | U-Boot | 1.2.0 (Avocent 1.13.8) | le même, octet pour octet | ✅ |
-| En-tête de l'image | 2.92 build 5 | le même sauf les octets de version : 2.95 build 1 | 🔧 |
-| `/etc/fw_ver` | `2.92.05` | première ligne `2.95.01` (les lignes de date de construction restent celles de Dell) | 🔧 |
+| En-tête de l'image | 2.92 build 5 | le même sauf les octets de version : 2.95 build 2 | 🔧 |
+| `/etc/fw_ver` | `2.92.05` | première ligne `2.95.02` (les lignes de date de construction restent celles de Dell) | 🔧 |
 | glibc | 2.3.6 (LinuxThreads) | inchangée | ✅ |
 | OpenSSH (sshd, ssh-keygen, ssh, scp, sftp, sftp-server) | 7.4 | 10.6p2, OpenSSL 3.5.10 statique à l'intérieur ; parcours de connexion de Dell porté | ⬆️ |
 | OpenSSH `sshd-session`, `sshd-auth` | aucun | ajoutés (OpenSSH 10) | ➕ |
@@ -306,9 +314,18 @@ La page de mise à jour du firmware de Dell suffit.
 3. Laissez « Preserve Configuration » coché, Next, confirmez. L'écriture prend quelques minutes ; ne l'interrompez
    pas. L'iDRAC redémarre avec le nouveau firmware. Réglages, utilisateurs et clés SSH sont conservés.
 
+À partir d'idrac6-ng 2.95 (Build 02), nos propres pages le font aussi : onglet Mise à jour, Mise à jour du micrologiciel.
+Elles montrent aussi le firmware en service et celui en attente, et le retour arrière bascule sur celui en attente.
+
 Sur un vrai R710 : envoi 3 min 20 s, écriture 4 min, SSH répond environ 2 minutes après le redémarrage.
 Flashé depuis les 2.90 et 2.92 de Dell sur des R710 des deux révisions système (I et II) et sur un R510 à
 processeurs Westmere.
+
+Sans navigateur, ou depuis un vieux firmware : [idrac6-tftp-workaround](https://github.com/VaylenGit/idrac6-tftp-workaround)
+(un script Python, licence MIT, de VaylenGit) envoie le `.d6` par le même téléversement web que la page de Dell, lance
+l'écriture, attend le redémarrage et vérifie la version qui revient. Son auteur l'a écrit pour les premiers firmwares
+d'iDRAC6, comme le 1.98, dont le client TFTP fait échouer `racadm fwupdate` après quelques mégaoctets : c'est un moyen
+de passer d'abord au 2.92 de Dell, puis au nôtre.
 
 ### Revenir au firmware de Dell
 
