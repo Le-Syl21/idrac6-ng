@@ -34,6 +34,7 @@ T = {
                 "kept. Version 2.95 (Build 01), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the "
                 "models Dell lists for 2.92); tried on a real R710 and in an emulator.",
         "btn_release": "Download the .d6 image",
+        "btn_demo": "Try the demo",
         "btn_docs": "Documentation",
         "btn_discord": "Ask on Discord",
         "h_proof": "Booting from the browser, on a real R710",
@@ -109,6 +110,7 @@ T = {
                 "(R310, R410, R510, R610, R710, T310, T410, T610 sont les modèles que Dell indique pour le 2.92) ; essayé "
                 "sur un vrai R710 et dans un émulateur.",
         "btn_release": "Télécharger l'image .d6",
+        "btn_demo": "Essayer la démo",
         "btn_docs": "Documentation",
         "btn_discord": "Demander sur Discord",
         "h_proof": "Démarrer depuis le navigateur, sur un vrai R710",
@@ -249,7 +251,7 @@ def page(lang):
 <main><div class="wrap">
 <h1>{html.escape(t["h1"])}</h1>
 <p class="lead">{html.escape(t["lead"])}</p>
-<p><a class="btn" href="{RELEASE}">{t["btn_release"]}</a> <a class="btn ghost" href="{docs}">{t["btn_docs"]}</a> <a class="btn ghost" href="{DISCORD}">{t["btn_discord"]}</a></p>
+<p><a class="btn" href="{RELEASE}">{t["btn_release"]}</a> <a class="btn ghost" href="{up}demo/">{t["btn_demo"]}</a> <a class="btn ghost" href="{docs}">{t["btn_docs"]}</a> <a class="btn ghost" href="{DISCORD}">{t["btn_discord"]}</a></p>
 
 <h2>{t["h_brings"]}</h2>
 <ul>
