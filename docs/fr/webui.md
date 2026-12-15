@@ -210,3 +210,20 @@ certificat, les certificats utilisateur et d'AC et les clés SSH y étaient vide
 Non demandés : les commandes de diagnostic, l'aperçu de la console, les exports de journaux et les boutons de lecture (`fwProgress`, `fwUpdate`,
 `rollBackfwVersion`, `remoteFileshrDisconnectStatus`). `IdentifyEnable`, `IdentifyTimeout`, `fwSemStatus`,
 `remoteFileshrUser` et `remoteFileshrPwd` n'obtiennent de réponse de rien ; `spfwVer` est un reste de mémoire quand `spfwInfo` vaut 0.
+
+## Démo
+
+`docs/demo/` est une démo statique de ces pages et de la console, servie par GitHub Pages (bouton « Essayer la démo » du site).
+`python3 webui/tools/build_demo.py` la fabrique à partir de `site/`, `console/web/` et `webui/demo/` ; le relancer après un
+changement de l'un d'eux et committer sa sortie. La construction du firmware ne prend jamais `webui/demo/`.
+
+- `demo/backend.js` répond dans le navigateur aux requêtes d'`api.js` à partir de `fixtures/demo.json`, comme `serve.py --fixtures`
+  (connexion demo / demo, ou reader / reader pour le seul droit de lecture) ; la copie d'`api.js` l'appelle à la place de `fetch`.
+  Les écritures changent les réponses en mémoire jusqu'au rechargement de la page ; l'alimentation et les réinitialisations ne changent rien d'autre.
+- `demo/console-server.js` est donné à la console par son option `socket` (`console.js`) : un objet qui se comporte comme le
+  WebSocket et joue un serveur Debian en mode texte, 80 x 25, avec une connexion, quelques commandes, un écran de BIOS à la mise
+  sous tension, à la réinitialisation et à Ctrl + Alt + Suppr, et pas d'image une fois éteint. Les touches arrivent comme la console
+  les envoie (usages HID) ; les caractères sont retrouvés avec `strokes()` de `keys.js` inversé, touches mortes comprises, dans la
+  disposition du serveur (celle de « Taper un texte », sinon les légendes des touches). Son écran part, en JSON, vers le
+  `decoder-worker.js` de la démo (`demo/screen-worker.js`), qui le dessine en 720 x 400 avec les messages du vrai. Pas de média virtuel dans la démo.
+- `demo/demo.js` et `demo.css` : le bandeau et la connexion pré-remplie. La page porte une politique qui ne la laisse joindre que ses propres fichiers.

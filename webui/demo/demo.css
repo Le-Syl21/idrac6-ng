@@ -1,0 +1,7 @@
+/* The demo's banner and login note (webui/demo/demo.js). */
+.demo-banner { background:#ffd84d; color:#1c1f23; border:1px solid #c9a400; border-radius:6px; padding:6px 12px; margin-bottom:8px; font-size:13px; }
+.demo-banner a { color:#00428a; text-decoration:underline; white-space:nowrap; }
+.demo-banner span { color:#3b3f45; }
+.loginpage { min-height:calc(100vh - 60px); }
+.demo-note { margin:0 0 6px; padding:6px 8px; background:#ffd84d; color:#1c1f23; border-radius:4px; }
+@media (max-width:760px) { .demo-banner { border-radius:0; margin:0 0 4px; } }

@@ -210,3 +210,20 @@ certificate, the user and CA certificates and the SSH keys were empty there: the
 Not asked: the diagnostics commands, the console preview, the log exports and the read buttons (`fwProgress`, `fwUpdate`,
 `rollBackfwVersion`, `remoteFileshrDisconnectStatus`). `IdentifyEnable`, `IdentifyTimeout`, `fwSemStatus`,
 `remoteFileshrUser` and `remoteFileshrPwd` are answered by nothing; `spfwVer` is left-over memory when `spfwInfo` is 0.
+
+## Demo
+
+`docs/demo/` is a static demo of these pages and of the console, served by GitHub Pages (the "Try the demo" button of the
+site). `python3 webui/tools/build_demo.py` makes it from `site/`, `console/web/` and `webui/demo/`; run it again after a change
+of any of them and commit its output. The firmware build never takes `webui/demo/`.
+
+- `demo/backend.js` answers the requests of `api.js` in the browser from `fixtures/demo.json`, as `serve.py --fixtures` does
+  (login demo / demo, or reader / reader for the right to read only); the copy of `api.js` calls it instead of `fetch`. Writes
+  change the answers in memory until the page is reloaded; power and resets change nothing else.
+- `demo/console-server.js` is given to the console as its `socket` option (`console.js`): an object that behaves as the WebSocket
+  and plays a Debian server in text mode, 80 x 25, with a login, a few commands, a BIOS screen on power on, reset and Ctrl + Alt +
+  Del, and no picture when off. The keys come as the console sends them (HID usages); the characters are found with `strokes()` of
+  `keys.js` inverted, dead keys included, in the server's layout (the one of "Type text", else the key legends). Its screen goes,
+  as JSON, to the demo's `decoder-worker.js` (`demo/screen-worker.js`), which draws it in 720 x 400 with the messages of the real one.
+  No virtual media in the demo.
+- `demo/demo.js` and `demo.css`: the banner and the filled login. The page carries a policy that only lets it reach its own files.

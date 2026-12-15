@@ -11,6 +11,8 @@
 // unknown), read each time the media panel is drawn.
 // opts.setFloppy(on): writes that setting (throws an Error whose message says why); opts.canSetFloppy(): whether
 // the user may.
+// opts.socket(url, protocol): the console's connection, a WebSocket by default; the demo of the web pages gives an object
+// that behaves as one (readyState, binaryType, send, close, onopen, onmessage, onclose) and plays a server.
 import { t, applyTexts } from "./i18n.js";
 import { LAYOUTS, MACROS, defaultLayout, knownLayout, plain, strokes } from "./keys.js";
 import { Input } from "./input.js";
@@ -320,7 +322,7 @@ export function mountConsole(root, opts) {
       return;
     }
     if (ws !== me || closed) return;
-    const sock = (ws = new WebSocket(target.url, "idrac6-console.v1"));
+    const sock = (ws = opts.socket ? opts.socket(target.url, "idrac6-console.v1") : new WebSocket(target.url, "idrac6-console.v1"));
     sock.binaryType = "arraybuffer";
     let opened = false;
     sock.onopen = () => {
@@ -808,7 +810,7 @@ export function mountConsole(root, opts) {
       input.releaseAll(true);
       const s = ws;
       ws = null;
-      if (s instanceof WebSocket) s.close(1000);
+      if (s instanceof WebSocket || (opts.socket && typeof s?.close === "function")) s.close(1000);
       media?.close();
       worker?.terminate();
       resized.disconnect();
