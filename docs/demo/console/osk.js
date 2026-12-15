@@ -1,5 +1,5 @@
 // On-screen keyboard: the physical keys, with the legends of a layout.
-import { HID, LEGENDS, isModifier } from "./keys.js";
+import { HID, LAYOUTS, isModifier, legends } from "./keys.js";
 import { t } from "./i18n.js";
 
 const U = 4; // grid columns per key width
@@ -15,12 +15,14 @@ const ARROWS = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight:
 
 const letters = (s) => [...s].map((c) => "Key" + c);
 
-function mainRows(iso) {
+function mainRows(kb) {
+  const iso = kb !== "ansi", abnt = kb === "abnt";
   return [
     ["Backquote", 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "Minus", "Equal", ["Backspace", 2]].map((k) => (typeof k === "number" ? "Digit" + k : k)),
     [["Tab", 1.5], ...letters("QWERTYUIOP"), "BracketLeft", iso ? ["BracketRight", 1.25] : "BracketRight", iso ? ["Enter", 1.25, 2] : ["Backslash", 1.5]],
     [["CapsLock", 1.75], ...letters("ASDFGHJKL"), "Semicolon", "Quote", ...(iso ? ["Backslash"] : [["Enter", 2.25]])],
-    [...(iso ? [["ShiftLeft", 1.25], "IntlBackslash"] : [["ShiftLeft", 2.25]]), ...letters("ZXCVBNM"), "Comma", "Period", "Slash", ["ShiftRight", 2.75]],
+    [...(iso ? [["ShiftLeft", 1.25], "IntlBackslash"] : [["ShiftLeft", 2.25]]), ...letters("ZXCVBNM"), "Comma", "Period", "Slash",
+      ...(abnt ? ["IntlRo", ["ShiftRight", 1.75]] : [["ShiftRight", 2.75]])],
     [["ControlLeft", 1.5], ["MetaLeft", 1.25], ["AltLeft", 1.25], ["Space", 6], ["AltRight", 1.5], ["ContextMenu", 1.5], ["ControlRight", 2]],
   ];
 }
@@ -35,11 +37,12 @@ export class Osk {
     this.root = root;
     this.input = input;
     this.page = "letters";
-    this.legend = "fr";
+    this.legend = "us";
   }
 
   build(legend = this.legend) {
     this.legend = legend;
+    this.legends = legends(legend);
     const focus = document.activeElement?.dataset?.code;
     this.keys = new Map();
     const pages = el("div", "osk-pages");
@@ -58,8 +61,7 @@ export class Osk {
     const fn = el("div", "osk-fn");
     fn.append(this.key("Escape"), ...FN.map((c) => this.key(c)));
     const main = el("div", "osk-main");
-    const iso = legend !== "us";
-    mainRows(iso).forEach((row, r) => {
+    mainRows(LAYOUTS[legend].kb).forEach((row, r) => {
       let col = 1;
       for (const spec of row) {
         const [code, width = 1, tall = 1] = [].concat(spec);
@@ -83,9 +85,10 @@ export class Osk {
     const usage = HID[code];
     b.type = "button";
     b.dataset.code = code;
-    const [low, shift, altgr] = LEGENDS[this.legend][code] ?? [];
+    const [low, shift, altgr] = this.legends[code] ?? [];
     if (low) {
-      if (/[a-z]/.test(low)) b.append(el("span", "base", shift));
+      // A letter shows its capital only.
+      if (low !== shift && low.toUpperCase() === shift) b.append(el("span", "base", shift));
       else b.append(el("span", "base", low), el("span", "up", shift));
       if (altgr) b.append(el("span", "alt", altgr));
       b.setAttribute("aria-label", [low, shift, altgr].filter(Boolean).join(" "));

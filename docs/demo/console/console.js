@@ -14,7 +14,7 @@
 // opts.socket(url, protocol): the console's connection, a WebSocket by default; the demo of the web pages gives an object
 // that behaves as one (readyState, binaryType, send, close, onopen, onmessage, onclose) and plays a server.
 import { t, applyTexts } from "./i18n.js";
-import { MACROS, plain, strokes } from "./keys.js";
+import { LAYOUTS, MACROS, defaultLayout, knownLayout, plain, strokes } from "./keys.js";
 import { Input } from "./input.js";
 import { Osk } from "./osk.js";
 import { Recorder } from "./record.js";
@@ -33,7 +33,8 @@ const ICONS = `<svg hidden>
   <symbol id="i-record" viewBox="0 0 20 20"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/><circle cx="10" cy="10" r="3" fill="currentColor"/></symbol>
   <symbol id="i-disc" viewBox="0 0 20 20"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM10 4.5a5.5 5.5 0 0 0-5.5 5.5"/></symbol>
   <symbol id="i-power" viewBox="0 0 20 20"><path d="M10 2.5v7M6 5a6.5 6.5 0 1 0 8 0"/></symbol>
-  <symbol id="i-more" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 20 20"><path d="M2 15.5L5.5 4.5h1L10 15.5M3.3 11.5h5.4M12 9c1.6-1.2 5-1 5 1.6v4.9M17 12c-2.3-.7-5.3-.4-5.3 1.8 0 1.9 3.1 2.2 5.3.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-2.2-4.9M16 2.5v3.8h-3.8"/></symbol>
 </svg>`;
 
 const MARKUP = `${ICONS}
@@ -44,7 +45,7 @@ const MARKUP = `${ICONS}
   </div>
   <div id="notice" role="status" aria-live="polite">
     <p id="notice-text"></p>
-    <p id="notice-cert" hidden><a id="cert-link" target="_blank" rel="noopener" data-i18n="certOpen"></a></p>
+    <p id="notice-cert" hidden><a id="cert-link" target="idrac6-relay" rel="opener" data-i18n="certOpen"></a></p>
     <button id="reconnect" type="button" data-i18n="reconnectNow" hidden></button>
     <button id="share-ask" type="button" data-i18n="shareAsk" hidden></button>
   </div>
@@ -62,6 +63,7 @@ const MARKUP = `${ICONS}
     <button type="button" id="b-osk" aria-pressed="false" aria-controls="osk"><svg><use href="#i-keyboard"/></svg><span data-i18n="keyboard"></span></button>
     <button type="button" id="b-macros" aria-expanded="false" aria-controls="m-macros"><svg><use href="#i-chord"/></svg><span data-i18n="shortcuts"></span></button>
     <button type="button" id="b-paste"><svg><use href="#i-paste"/></svg><span data-i18n="pasteText"></span></button>
+    <label class="pick"><svg><use href="#i-layout"/></svg><select id="s-layout" data-i18n-label="serverLayout"></select></label>
     <button type="button" id="b-mouse" aria-pressed="false"><svg><use href="#i-pointer"/></svg><span data-i18n="captureMouse"></span></button>
     <span class="gap"></span>
     <button type="button" id="b-media" aria-pressed="false" aria-controls="media"><svg><use href="#i-disc"/></svg><span data-i18n="media"></span></button>
@@ -71,10 +73,13 @@ const MARKUP = `${ICONS}
     <button type="button" id="b-actual" aria-pressed="false"><svg><use href="#i-actual"/></svg><span data-i18n="actual"></span></button>
     <button type="button" id="b-window" aria-pressed="false" hidden><svg><use href="#i-window"/></svg><span data-i18n="window"></span></button>
     <button type="button" id="b-full" aria-pressed="false"><svg><use href="#i-full"/></svg><span data-i18n="fullScreen"></span></button>
+    <button type="button" id="b-refresh"><svg><use href="#i-refresh"/></svg><span data-i18n="refresh"></span></button>
     <span class="gap"></span>
     <button type="button" id="b-shot"><svg><use href="#i-shot"/></svg><span data-i18n="screenshot"></span></button>
     <button type="button" id="b-record" aria-pressed="false"><svg><use href="#i-record"/></svg><span id="record-label" data-i18n="record"></span></button>
-    <button type="button" id="b-more" aria-expanded="false" aria-controls="m-more"><svg><use href="#i-more"/></svg><span data-i18n="more"></span></button>
+    <span class="gap own-pref"></span>
+    <label class="pick own-pref"><select id="s-lang" data-i18n-label="language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">中文</option></select></label>
+    <label class="pick own-pref"><select id="s-theme" data-i18n-label="theme"><option value="auto" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></label>
   </div>
 </footer>
 <div id="m-macros" class="i6c-menu" data-i18n-label="shortcuts" role="group" hidden></div>
@@ -85,20 +90,13 @@ const MARKUP = `${ICONS}
   <button type="button" data-power="4" data-i18n="pwReset"></button>
   <button type="button" data-power="3" data-i18n="pwCycle"></button>
 </div>
-<div id="m-more" class="i6c-menu" data-i18n-label="more" role="group" hidden>
-  <button type="button" id="b-refresh" data-i18n="refresh"></button>
-  <label class="own-pref"><span data-i18n="language"></span><select id="s-lang"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">中文</option></select></label>
-  <label><span data-i18n="keyLegends"></span><select id="s-legend"><option value="fr">AZERTY</option><option value="us">QWERTY</option></select></label>
-  <label class="own-pref"><span data-i18n="theme"></span><select id="s-theme"><option value="auto" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></label>
-  <p data-i18n="escapeHint"></p>
-</div>
 <dialog id="d-paste" aria-labelledby="paste-title">
   <form method="dialog">
     <h2 id="paste-title" data-i18n="pasteText"></h2>
     <p data-i18n="pasteHelp"></p>
     <textarea id="paste-text" rows="6" data-i18n-label="pasteField" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
     <div class="row">
-      <label><span data-i18n="serverLayout"></span><select id="paste-layout"><option value="fr" data-i18n="layoutFr"></option><option value="frwin" data-i18n="layoutFrWin"></option><option value="us" data-i18n="layoutUs"></option></select></label>
+      <label><span data-i18n="serverLayout"></span><select id="paste-layout"></select></label>
       <label><span data-i18n="speed"></span><select id="paste-speed"><option value="20" data-i18n="speedNormal"></option><option value="60" data-i18n="speedSlow"></option></select></label>
     </div>
     <p id="paste-warn" role="status"></p>
@@ -167,7 +165,8 @@ export function mountConsole(root, opts) {
     },
   };
   const lang = opts.lang ?? "en";
-  let legend = store.get("legend") ?? (lang === "fr" ? "fr" : "us");
+  // The server's keyboard layout: the legends of the on-screen keyboard and what "Paste text" types.
+  let kbLayout = knownLayout(store.get("layout")) ?? knownLayout(store.get("paste")) ?? knownLayout(store.get("legend")) ?? defaultLayout(lang);
 
   // ---- state
   let ws = null;
@@ -268,6 +267,26 @@ export function mountConsole(root, opts) {
     if (ws?.readyState === WebSocket.OPEN && phase === "open") ws.send(bytes);
   }
 
+  // A TLS port whose certificate is not accepted: the socket never opens.
+  const certBlocked = () => !!opts.certUrl && unopened >= 2;
+  const certRetry = () => {
+    if (phase === "lost" && certBlocked() && !closed) connect(false);
+  };
+  // The relay's page, opened from the notice, says when the browser took the certificate.
+  const onRelayMessage = (e) => {
+    if (opts.certUrl && e.origin === new URL(opts.certUrl).origin && e.data === "idrac6-relay-accepted") {
+      retries = 0;
+      certRetry();
+    }
+  };
+  addEventListener("message", onRelayMessage);
+  // Back on this tab: maybe it was accepted another way.
+  const onBack = () => {
+    if (document.visibilityState === "visible") certRetry();
+  };
+  document.addEventListener("visibilitychange", onBack);
+  addEventListener("focus", onBack);
+
   function retryLater() {
     const wait = Math.min(15, 2 ** retries++);
     retryAt = Date.now() + wait * 1000;
@@ -330,7 +349,9 @@ export function mountConsole(root, opts) {
       media?.consoleClosed();
       if (phase !== "ended" && !closed) {
         phase = "lost";
-        retryLater();
+        // Trying again changes nothing until the person accepts the certificate: wait for them.
+        if (!certBlocked()) retryLater();
+        else retryAt = 0;
       }
       show();
     };
@@ -402,7 +423,7 @@ export function mountConsole(root, opts) {
       [state, text, mood] = [t("stEnded"), t(key) === key ? t("end_error") : t(key), "fault"];
     } else if (phase === "lost") {
       const s = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
-      [state, text, mood] = [t("stRetry", { s }), t("nLost"), "fault"];
+      [state, text, mood] = [retryAt ? t("stRetry", { s }) : t("stLost"), t("nLost"), "fault"];
       if (s > 0) setTimeout(() => phase === "lost" && show(), 1000);
     } else if (video === 1) [state, text, mood] = [t("stLive"), "", "live"];
     else [state, text, mood] = [t("st" + name), t("n" + name), video === 0 || video === 2 ? "wait" : "fault"];
@@ -421,12 +442,11 @@ export function mountConsole(root, opts) {
     $("notice").hidden = !text;
     $("reconnect").hidden = phase !== "lost" && phase !== "ended";
     $("share-ask").hidden = !(phase === "ended" && endReason === "busy");
-    // A TLS port whose certificate is not accepted: the socket never opens.
-    const cert = !!opts.certUrl && phase === "lost" && unopened >= 2;
+    const cert = phase === "lost" && certBlocked();
     $("notice-cert").hidden = !cert;
     if (cert) {
       $("cert-link").href = opts.certUrl;
-      put($("notice-text"), `${t("nLost")} ${t("certText")}`);
+      put($("notice-text"), t("certText"));
     }
     stage.classList.toggle("stale", !!text && text !== passing && !!size[0]);
     canvas.hidden = !size[0];
@@ -540,7 +560,7 @@ export function mountConsole(root, opts) {
     const on = $("osk").hidden;
     $("osk").hidden = !on;
     $("b-osk").setAttribute("aria-pressed", on);
-    if (on) osk.build(legend);
+    if (on) osk.build(kbLayout);
     else input.releaseAll();
   };
 
@@ -575,7 +595,6 @@ export function mountConsole(root, opts) {
     return set;
   }
   const setMacros = menu($("b-macros"), $("m-macros"));
-  const setMore = menu($("b-more"), $("m-more"));
   const setPower = menu($("b-power"), $("m-power"));
 
   function buildMacros() {
@@ -604,8 +623,8 @@ export function mountConsole(root, opts) {
   }
 
   $("b-refresh").onclick = () => {
-    setMore(false);
     refresh();
+    canvas.focus();
   };
 
   // ---- power, behind a question
@@ -642,10 +661,6 @@ export function mountConsole(root, opts) {
     pasteText.focus();
   };
   pasteText.oninput = pasteCheck;
-  $("paste-layout").onchange = () => {
-    store.set("paste", $("paste-layout").value);
-    pasteCheck();
-  };
   $("paste-cancel").onclick = () => $("d-paste").close();
   $("d-paste").addEventListener("close", () => typing?.abort());
   $("paste-go").onclick = async () => {
@@ -748,18 +763,23 @@ export function mountConsole(root, opts) {
   // ---- language, legends, colours
   function relang() {
     applyTexts(root);
+    canvas.title = t("escapeHint");
     setWindow(document.documentElement.classList.contains("i6c-window"));
     buildMacros();
-    if (!$("osk").hidden) osk.build(legend);
+    if (!$("osk").hidden) osk.build(kbLayout);
     media?.relang();
     show();
   }
-  $("s-legend").value = legend;
-  $("s-legend").onchange = (e) => {
-    store.set("legend", (legend = e.target.value));
-    if (!$("osk").hidden) osk.build(legend);
-  };
-  $("paste-layout").value = store.get("paste") ?? (lang === "fr" ? "fr" : "us");
+  for (const sel of [$("s-layout"), $("paste-layout")]) {
+    for (const [id, { name }] of Object.entries(LAYOUTS)) sel.append(new Option(name, id));
+    sel.value = kbLayout;
+    sel.onchange = (e) => {
+      store.set("layout", (kbLayout = e.target.value));
+      $("s-layout").value = $("paste-layout").value = kbLayout;
+      if (!$("osk").hidden) osk.build(kbLayout);
+      if ($("d-paste").open) pasteCheck();
+    };
+  }
 
   $("reconnect").onclick = () => {
     retries = 0;
@@ -798,6 +818,9 @@ export function mountConsole(root, opts) {
       document.removeEventListener("keydown", windowKey);
       removeEventListener("beforeunload", leaving);
       for (const f of outside) removeEventListener("pointerdown", f);
+      removeEventListener("message", onRelayMessage);
+      removeEventListener("focus", onBack);
+      document.removeEventListener("visibilitychange", onBack);
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== geometry);
       document.documentElement.classList.remove("i6c-window");
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

@@ -15,6 +15,7 @@
   --c-amber: #e9a63a;
   --c-amber-ink: #2a1b00;
   --c-focus: #1f4e8c;
+  --c-alert: #b42318;
   --c-face: "Bahnschrift", "DIN Alternate", "DIN Next", "Roboto Condensed", "Cantarell", "Noto Sans Display", "Segoe UI", system-ui, sans-serif;
 }
 :root[data-theme="dark"] .i6c {
@@ -28,6 +29,7 @@
   --c-ink-2: #b2bdc1;
   --c-lcd: #2a62ad;
   --c-focus: #9cc4ff;
+  --c-alert: #ff8b80;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] .i6c {
@@ -41,6 +43,7 @@
     --c-ink-2: #b2bdc1;
     --c-lcd: #2a62ad;
     --c-focus: #9cc4ff;
+    --c-alert: #ff8b80;
   }
 }
 
@@ -134,7 +137,6 @@ html:has(> body.i6c), body.i6c { height: 100%; margin: 0; }
 .i6c #tools button:disabled { opacity: .42; cursor: default; }
 .i6c #b-record[aria-pressed="true"] svg { color: #c22222; }
 :root[data-theme="dark"] .i6c #b-record[aria-pressed="true"] svg { color: #ff7a6e; }
-.i6c #b-more { margin-left: auto; }
 
 /* ---- panels */
 .i6c .i6c-menu {
@@ -151,9 +153,8 @@ html:has(> body.i6c), body.i6c { height: 100%; margin: 0; }
   border-radius: 4px;
   box-shadow: 0 12px 30px rgb(0 0 0 / .28);
 }
-.i6c #m-more { width: 21rem; }
-.i6c #m-more p { margin: 10px 8px 4px; color: var(--c-ink-2); font-size: 14px; }
-.i6c #m-more label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 8px; }
+.i6c #tools .pick { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; }
+.i6c #tools .pick select { max-width: 11rem; }
 .i6c #m-macros { left: 10px; right: auto; display: grid; grid-template-columns: repeat(3, auto); gap: 4px 18px; align-items: start; }
 .i6c #m-macros h2 { margin: 4px 8px 6px; font-size: 14px; font-weight: 600; color: var(--c-ink-2); }
 .i6c .i6c-menu button { display: block; width: 100%; min-height: 36px; padding: 4px 8px; text-align: left; border: 0; border-radius: 3px; background: none; }
@@ -225,7 +226,8 @@ html:has(> body.i6c), body.i6c { height: 100%; margin: 0; }
   .i6c #tools { display: grid; grid-template-columns: repeat(5, 1fr); }
   .i6c #tools button { flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 4px 0; }
   .i6c #tools button > span, .i6c #b-record[aria-pressed="false"] > span { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; max-width: 100%; overflow-wrap: anywhere; font-size: 12px; line-height: 1.1; }
-  .i6c #b-more { margin: 0; }
+  .i6c #tools .pick { grid-column: span 2; padding: 0; }
+  .i6c #tools .pick select { max-width: none; flex: 1; min-width: 0; }
   .i6c .gap { display: none; }
   .i6c .i6c-menu { left: 10px; right: 10px; width: auto !important; bottom: 172px; max-height: calc(100dvh - 190px); }
   .i6c #m-macros { grid-template-columns: 1fr; }
@@ -271,6 +273,12 @@ html:has(> body.i6c), body.i6c { height: 100%; margin: 0; }
 .i6c #media button.primary, .i6c dialog button.primary { background: var(--c-lcd); border-color: var(--c-lcd); color: var(--c-lcd-ink); }
 .i6c #media button:disabled { opacity: .5; cursor: default; }
 .i6c #notice a { color: inherit; font-weight: 600; }
+/* The one thing to do while the certificate blocks: a button that reads as one. */
+.i6c #notice #cert-link {
+  display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px; padding: 4px 16px;
+  border: 2px solid var(--c-alert); border-radius: 3px; color: var(--c-alert); font-weight: 700; text-decoration: none;
+}
+@media (hover: hover) { .i6c #notice #cert-link:hover { background: var(--c-alert); color: var(--c-key); } }
 
 /* ---- inside the web pages: their colours and type, a box that fills the space left under their header */
 .i6c.embedded {

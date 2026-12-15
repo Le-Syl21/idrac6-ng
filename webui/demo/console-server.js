@@ -2,7 +2,7 @@
 // opts.socket) and plays a server in text mode, 80 x 25. It reads the keys the console sends (HID usages, docs/console.md
 // "Page to relay") with the keyboard layout chosen for the server, and writes them on its screen. Its screen goes to the
 // demo's decoder-worker.js (screen-worker.js), which draws it.
-import { strokes } from '../console/keys.js';
+import { defaultLayout, knownLayout, strokes } from '../console/keys.js';
 
 const COLS = 80, ROWS = 25, HOST = 'demo-server';
 const SHIFT = new Set([0xe1, 0xe5]), CTRL = new Set([0xe0, 0xe4]), ALT = 0xe2, ALTGR = 0xe6;
@@ -12,9 +12,15 @@ const F = (n) => (n <= 12 ? 0x39 + n : 0x5b + n);
 const KEYPAD = { 0x54: '/', 0x55: '*', 0x56: '-', 0x57: '+', 0x62: '0', 0x63: '.', 0x67: '=' };
 for (let i = 1; i <= 9; i++) KEYPAD[0x58 + i] = String(i);
 
-// The server's layout: the one of "Type text" (the layout of the server), else the legends of the on-screen keyboard.
+// The server's layout: the console's one setting (console.js), or what older pages kept.
 export function serverLayout() {
-  try { return localStorage.getItem('console.paste') || localStorage.getItem('console.legend') || (document.documentElement.lang === 'fr' ? 'fr' : 'us'); } catch { return 'us'; }
+  const lang = document.documentElement.lang;
+  try {
+    const get = (k) => knownLayout(localStorage.getItem('console.' + k));
+    return get('layout') ?? get('paste') ?? get('legend') ?? defaultLayout(lang);
+  } catch {
+    return defaultLayout(lang);
+  }
 }
 
 // strokes() inverted: a sequence of strokes ("mods:usage" joined by spaces) -> character, and the prefixes (dead keys).
