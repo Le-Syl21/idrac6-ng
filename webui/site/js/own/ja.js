@@ -57,6 +57,7 @@ export const OWN = {
 'Roll back': '戻す',
 'This iDRAC': 'この iDRAC',
 'Original interface': '元のインターフェース',
+'The iDRAC restarts on the standby firmware; this session ends. Log in again in about two minutes.': 'iDRAC は待機中のファームウェアで再起動します。このセッションは終了します。約 2 分後に再ログインしてください。',
 'Firmware': 'ファームウェア',
 'Project': 'プロジェクト',
 'Website': 'ウェブサイト',

@@ -55,6 +55,7 @@ const fw = { progress: null, image: null };
 function set(q) {
   if (q.startsWith('fwRollback:')) return '<root><firmwareRollBackStatus>1</firmwareRollBackStatus>\n<status>ok</status></root>';
   if (q === 'fwUpdateState:4') fw.progress = 0;
+  if (q.startsWith('fwUpdate:')) return '<root><firmwareUpdateStatus>1</firmwareUpdateStatus>\n<status>ok</status></root>';
   if (q === 'fwUpdateState:2' && fw.image) data.spfwInfo = `<spfwInfo>${fw.image}</spfwInfo>\n<spfwVer>2.95 (Build 02)</spfwVer>\n`;
   if (q.startsWith('sendmail(')) return '<root><testStatus>1</testStatus><status>ok</status></root>';
   let m;

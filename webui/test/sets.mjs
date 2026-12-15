@@ -324,7 +324,7 @@ await go(p, 'soladv'); await f(p, 'serialOverLanAccInt').fill('58'); await post(
   ok(JSON.parse(await post(g, 'seen')).seen.map((x) => x[1]).slice(-3).includes('/data/fwCancel'), 'firmware: lock given back'); await g.context().close();
   g = await fw('photo.jpg', 'x'); await g.click('.fwrow .btn.main'); ok(/\.d6/.test(await g.textContent('.fwsay')), 'firmware: only a .d6 is sent');
   await g.click('text=Roll back to the standby firmware'); await until(g, () => /Standby version/.test(document.querySelector('.fwstep')?.textContent), 30000);
-  g.once('dialog', (d) => d.accept()); await g.click('.fwstep .btn.main'); await until(g, () => /restarts/.test(document.querySelector('.fwsay')?.textContent), 30000);
+  g.once('dialog', (d) => d.accept()); await g.click('.fwstep .btn.main'); await until(g, () => /standby firmware; this session/.test(document.querySelector('.fwsay')?.textContent), 30000);
   ok(JSON.parse(await post(g, 'seen')).seen.some((x) => x[1] === '/data?set=fwRollback:1,fwUpdateState:4'), 'firmware: rollback as Dell sends it'); await g.context().close();
 }
 // narrow window

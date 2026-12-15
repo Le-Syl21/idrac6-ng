@@ -79,7 +79,7 @@ Save as asks `GET /textdata?set=addiag(user,password,1 or 2)` and saves the text
 Firmware (since 2.95 Build 02): the page sends what Dell's `fwupdate.html` sends, in its order. Update: `get=fwSemStatus,fwUpdateState`,
 the image as the one part `firmwareUpdate` of `POST /fwupload/fwupload.esp?ST1=` (its answer `status` ok, `receivedBytes` at least
 the size of the file), `set=fwUpdateState:2`, `get=spfwInfo` (1: an iDRAC firmware, then its version `spfwVer`), then after the
-confirmation `set=fwUpdate:1` (0 without "Preserve configuration") and `set=fwUpdateState:4`, and every 2 s
+confirmation `set=fwUpdate:1` (0 without "Preserve configuration") and `set=fwUpdateState:4` (the first answers `firmwareUpdateStatus` 1 and already starts the writing on a real R710), and every 2 s
 `get=fwProgress,fwUpdate,firmwareIntStatus` until 100 % or status 7; failures 8, 9, 10, 12, 13 are shown. Rollback: `get=fwSemStatus` (Dell's page first
 sends an empty `POST /fwupload/fwupload.esp` without token, which the iDRAC answers with a redirect to its login page: not
 sent here), `get=fwVersion,rollBackfwVersion` ("Not Available": nothing to go back to),

@@ -272,7 +272,8 @@ export class Api {
     let a; try { a = parseAnswer(r.text); } catch { throw new ApiError('badanswer'); }
     // The answer of another request: out of step. A refusal is <status>error</status> with errorMsg ("Insufficient
     // privileges." for a directory user without the right: the page cannot know its rights).
-    if (a.top().some((n) => !['status', 'message', 'errorMsg', 'vfkLibStatus', ...answers].includes(n))) { this.#halt('shifted'); throw new ApiError('shifted'); }
+    // answers '*': the firmware steps, whose answers carry status elements not all seen yet; only the status is read.
+    if (answers !== '*' && a.top().some((n) => !['status', 'message', 'errorMsg', 'vfkLibStatus', ...answers].includes(n))) { this.#halt('shifted'); throw new ApiError('shifted'); }
     if (a.get('status') !== 'ok') throw new ApiError('server', a.get('message') || a.get('errorMsg') || '');
     return a;
   }

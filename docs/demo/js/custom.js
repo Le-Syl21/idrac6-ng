@@ -122,6 +122,7 @@ const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // --- the firmware update, as Dell's fwupdate.html does it: upload, check of the image, writing, or a switch to the standby one
 const FW_FAIL = { 8: 'The update was stopped.', 9: 'The update failed.', 10: 'The image could not be verified.', 12: 'The iDRAC is not in recovery mode.', 13: 'This version cannot be installed over the running one.' };
 const RESTART = 'The iDRAC restarts with the firmware that was written; this session ends. Log in again in about three minutes.';
+const SWITCHED = 'The iDRAC restarts on the standby firmware; this session ends. Log in again in about two minutes.';
 let fwOwner = false;
 const fwRelease = async (api) => { if (fwOwner) { fwOwner = false; try { await api.fwPost('/data/fwCancel'); } catch { /* the iDRAC restarts */ } } };
 const fwLeave = (api) => { const go = () => { if (!location.hash.startsWith('#/fwupdate')) { fwRelease(api); removeEventListener('hashchange', go); } }; addEventListener('hashchange', go); addEventListener('pagehide', () => fwRelease(api), { once: true }); };
@@ -171,7 +172,7 @@ function fwPage(view) {
   }
   async function write() {
     if (!confirm(t('The firmware is written now; the iDRAC then restarts. Do not cut its power until it answers again. Go on?'))) return;
-    const ans = { answers: ['fwUpdate', 'fwUpdateState', 'firmwareIntStatus', 'fwProgress'] };
+    const ans = { answers: '*' }; // seen: firmwareUpdateStatus 1 after fwUpdate:1 on an R710
     step.replaceChildren(); say.textContent = `${t('Writing the firmware…')} 0 %`; say.classList.remove('bad');
     try { await api.set(`fwUpdate:${keep.checked ? 1 : 0}`, ans); await api.set('fwUpdateState:4', ans); } catch (e) { return fail(e); }
     progress();
@@ -188,7 +189,7 @@ function fwPage(view) {
       if (!Number.isNaN(pc)) say.textContent = `${t('Writing the firmware…')} ${pc} %`;
     }
   }
-  function done() { fwOwner = false; tell(RESTART); step.replaceChildren(h('p', {}, h('a', { href: location.pathname }, t('Log in again')))); api.forget(); }
+  function done(what = RESTART) { fwOwner = false; tell(what); step.replaceChildren(h('p', {}, h('a', { href: location.pathname }, t('Log in again')))); api.forget(); }
 
   async function rollback() {
     step.replaceChildren(); tell('Reading the standby firmware…');
@@ -205,9 +206,9 @@ function fwPage(view) {
     if (!confirm(t('The iDRAC switches to the standby firmware and restarts. Go on?'))) return;
     step.replaceChildren(); tell('Switching…');
     try {
-      const a = await api.set(`fwRollback:${keep.checked ? 1 : 0},fwUpdateState:4`, { answers: ['firmwareRollBackStatus', 'fwUpdateState'] });
+      const a = await api.set(`fwRollback:${keep.checked ? 1 : 0},fwUpdateState:4`, { answers: '*' });
       if (a.get('firmwareRollBackStatus') !== null && a.get('firmwareRollBackStatus') !== '1') { fwRelease(api); tell('The rollback failed.', true); return first(); }
-      done();
+      done(SWITCHED);
     } catch (e) { fail(e); }
   }
 

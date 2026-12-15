@@ -114,6 +114,7 @@ class Fixtures:
         if q == "": return "<root><status>ok</status>\n</root>"
         if q.startswith("fwRollback:"): return "<root><firmwareRollBackStatus>1</firmwareRollBackStatus>\n<status>ok</status></root>"
         if q == "fwUpdateState:4": self.fw["progress"] = 0
+        if q.startswith("fwUpdate:"): return "<root><firmwareUpdateStatus>1</firmwareUpdateStatus>\n<status>ok</status></root>"   # as a real R710
         if q == "fwUpdateState:2" and self.fw["image"]: self.data["spfwInfo"] = f"<spfwInfo>{self.fw['image'][0]}</spfwInfo>\n<spfwVer>{self.fw['image'][1]}</spfwVer>\n"
         if q.startswith("addiag("):
             # what the emulator answers when the directory service is off

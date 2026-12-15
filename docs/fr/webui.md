@@ -80,7 +80,7 @@ Firmware (depuis la 2.95 Build 02) : la page envoie ce qu'envoie le `fwupdate.ht
 `get=fwSemStatus,fwUpdateState`, l'image comme seule partie `firmwareUpdate` de `POST /fwupload/fwupload.esp?ST1=` (réponse
 `status` ok, `receivedBytes` au moins égal à la taille du fichier), `set=fwUpdateState:2`, `get=spfwInfo` (1 : un firmware
 d'iDRAC, et sa version `spfwVer`), puis après confirmation `set=fwUpdate:1` (0 sans « Préserver la configuration ») et
-`set=fwUpdateState:4`, et toutes les 2 s `get=fwProgress,fwUpdate,firmwareIntStatus` jusqu'à 100 % ou l'état 7 ; les échecs 8,
+`set=fwUpdateState:4` (le premier répond `firmwareUpdateStatus` 1 et lance déjà l'écriture sur un vrai R710), et toutes les 2 s `get=fwProgress,fwUpdate,firmwareIntStatus` jusqu'à 100 % ou l'état 7 ; les échecs 8,
 9, 10, 12, 13 sont affichés. Retour arrière : `get=fwSemStatus` (la page de Dell envoie d'abord un
 `POST /fwupload/fwupload.esp` vide sans jeton, auquel l'iDRAC répond par une redirection vers sa page de connexion : non
 envoyé ici),

@@ -54,6 +54,7 @@ export const FR = {
 'The iDRAC refused the request.': 'L’iDRAC a refusé la requête.',
 'Roll back': 'Revenir',
 'Original interface': 'Interface d’origine',
+'The iDRAC restarts on the standby firmware; this session ends. Log in again in about two minutes.': 'L’iDRAC redémarre sur le firmware en attente ; cette session se termine. Reconnectez-vous dans deux minutes environ.',
 'Firmware': 'Firmware',
 'Project': 'Projet',
 'Website': 'Site web',
