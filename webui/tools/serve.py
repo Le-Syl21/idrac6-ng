@@ -270,11 +270,11 @@ class H(BaseHTTPRequestHandler):
     def firmware(self, n):
         # Dell's fwupdate.html: the image as its one part firmwareUpdate; an empty POST before a rollback; the release of the lock
         b = self.server.backend; raw = self.rfile.read(n) if 0 <= n <= 64 << 20 else None
+        if self.path == "/fwupload/fwupload.esp": return self.send(302, "", extra=[("Location", "/start.html")])   # no token: as the real one
         if raw is None: return self.send(403, "refused: firmware")
         if not b.check(self.cookie(), self.headers.get("ST2") or "", False): return self.send(401, "", "text/xml")
         self.server.seen.append(("POST", self.path.split("?")[0], False))
         if self.path == "/data/fwCancel": b.fw["image"] = None; b.data["fwUpdateState"] = "<fwUpdateState>0</fwUpdateState>\n"; return self.send(200, "<root><firewareCancelStatus>0</firewareCancelStatus><status>ok</status></root>", "text/xml")
-        if not FWUPLOAD.fullmatch(self.path): return self.send(200, "<root><status>ok</status></root>", "text/xml")
         names = re.findall(rb'\r\nContent-Disposition: form-data; name="([^"]{1,40})"', b"\r\n" + raw)
         if names != [b"firmwareUpdate"]: self.server.refused.append(self.path); return self.send(403, "refused: firmware parts")
         b.fw["image"] = ("0", "") if b"not firmware" in raw else ("1", "2.95 (Build 03)")

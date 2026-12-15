@@ -193,7 +193,7 @@ function fwPage(view) {
   async function rollback() {
     step.replaceChildren(); tell('Reading the standby firmware…');
     try {
-      await api.fwPost('/fwupload/fwupload.esp'); await api.get(['fwVersion', 'fwSemStatus']); fwOwner = true; fwLeave(api);
+      await api.get(['fwVersion', 'fwSemStatus']); fwOwner = true; fwLeave(api);
       const a = await read(); if (!live()) return;
       const r = a?.get('rollBackfwVersion');
       if (!r || r === 'Not Available') { fwRelease(api); tell('There is no standby firmware to go back to.', true); return first(); }

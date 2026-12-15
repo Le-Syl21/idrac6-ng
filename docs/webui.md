@@ -80,8 +80,9 @@ Firmware (since 2.95 Build 02): the page sends what Dell's `fwupdate.html` sends
 the image as the one part `firmwareUpdate` of `POST /fwupload/fwupload.esp?ST1=` (its answer `status` ok, `receivedBytes` at least
 the size of the file), `set=fwUpdateState:2`, `get=spfwInfo` (1: an iDRAC firmware, then its version `spfwVer`), then after the
 confirmation `set=fwUpdate:1` (0 without "Preserve configuration") and `set=fwUpdateState:4`, and every 2 s
-`get=fwProgress,fwUpdate,firmwareIntStatus` until 100 % or status 7; failures 8, 9, 10, 12, 13 are shown. Rollback: the empty
-`POST /fwupload/fwupload.esp`, `get=fwSemStatus`, `get=fwVersion,rollBackfwVersion` ("Not Available": nothing to go back to),
+`get=fwProgress,fwUpdate,firmwareIntStatus` until 100 % or status 7; failures 8, 9, 10, 12, 13 are shown. Rollback: `get=fwSemStatus` (Dell's page first
+sends an empty `POST /fwupload/fwupload.esp` without token, which the iDRAC answers with a redirect to its login page: not
+sent here), `get=fwVersion,rollBackfwVersion` ("Not Available": nothing to go back to),
 `set=fwUpdateState:3`, then `set=fwRollback:1,fwUpdateState:4`, whose answer has `firmwareRollBackStatus` 1. A file that is not
 firmware, a Cancel, leaving the page or the end of the writing give the lock back with `POST /data/fwCancel`. A page opened while
 an image is being written (state 4 or 6) follows its progress; another state left over is set back to 0, as Dell's page does.

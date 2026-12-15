@@ -63,7 +63,8 @@ export const uploadable = (script, parts) => {
   return files > 0;
 };
 // The firmware: Dell's fwupdate.html posts the image as one part, firmwareUpdate, to its own script. The empty POST without a
-// token is what that page sends before a rollback; /data/fwCancel gives the update lock back.
+// token that page sends before a rollback is not sent: the iDRAC answers it with a redirect to its login page, which Dell's
+// page ignores. /data/fwCancel gives the update lock back.
 export const FWUPLOAD = /^\/fwupload\/fwupload\.esp\?ST1=\w{8,64}$/;
 export const fwImage = (body) => body instanceof FormData && [...body.keys()].join() === 'firmwareUpdate' && body.get('firmwareUpdate') instanceof Blob
   && body.get('firmwareUpdate').size > 0 && body.get('firmwareUpdate').size <= 64 << 20;
@@ -137,7 +138,7 @@ export class Api {
     const gen = this.#generation;
     const run = async () => {
       const ok = (method === 'GET' && path === '/login.html' && open) || (method === 'POST' && path === '/data/login' && body) || (method === 'GET' && (path === '/data/logout' || JNLP.test(path) || RIGHTS.test(path) || TITLE.test(path))) || (method === 'POST' && path === '/chuser' && set && CHUSER.test(body)) || (method === 'GET' && set && (CSR.test(path) || TEXTDIAG.test(path))) || (method === 'POST' && set && body instanceof FormData && UPLOAD.test(path)) || (method === 'POST' && set === 'empty' && body === '' && path === '/data?set=')
-        || (method === 'POST' && set === 'firmware' && ((FWUPLOAD.test(path) && fwImage(body)) || (body === '' && (path === '/fwupload/fwupload.esp' || path === '/data/fwCancel'))))
+        || (method === 'POST' && set === 'firmware' && ((FWUPLOAD.test(path) && fwImage(body)) || (body === '' && path === '/data/fwCancel')))
         || (method === 'POST' && body === '' && (GET.test(path) || PREVIEW.test(path) || (set && path.startsWith('/data?set=') && settable(path.slice(10)))));
       if (!ok || (!set && /[?&,]set=/i.test(path))) throw new ApiError('refused', path);
       if (!open && gen !== this.#generation) throw new ApiError('cancelled');
@@ -320,7 +321,7 @@ export class Api {
     return a;
   }
 
-  // The two firmware requests that are not name:value pairs: before a rollback, and the release of the update lock.
+  // The release of the update lock, which is not a name:value pair.
   async fwPost(path) {
     if (!this.loggedIn) return this.#expired();
     const r = await this.#send('POST', path, '', { set: 'firmware' });

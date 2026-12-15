@@ -81,7 +81,9 @@ Firmware (depuis la 2.95 Build 02) : la page envoie ce qu'envoie le `fwupdate.ht
 `status` ok, `receivedBytes` au moins égal à la taille du fichier), `set=fwUpdateState:2`, `get=spfwInfo` (1 : un firmware
 d'iDRAC, et sa version `spfwVer`), puis après confirmation `set=fwUpdate:1` (0 sans « Préserver la configuration ») et
 `set=fwUpdateState:4`, et toutes les 2 s `get=fwProgress,fwUpdate,firmwareIntStatus` jusqu'à 100 % ou l'état 7 ; les échecs 8,
-9, 10, 12, 13 sont affichés. Retour arrière : le `POST /fwupload/fwupload.esp` vide, `get=fwSemStatus`,
+9, 10, 12, 13 sont affichés. Retour arrière : `get=fwSemStatus` (la page de Dell envoie d'abord un
+`POST /fwupload/fwupload.esp` vide sans jeton, auquel l'iDRAC répond par une redirection vers sa page de connexion : non
+envoyé ici),
 `get=fwVersion,rollBackfwVersion` (« Not Available » : rien vers quoi revenir), `set=fwUpdateState:3`, puis
 `set=fwRollback:1,fwUpdateState:4`, dont la réponse porte `firmwareRollBackStatus` 1. Un fichier qui n'est pas un firmware, une
 annulation, la sortie de la page ou la fin de l'écriture rendent le verrou par `POST /data/fwCancel`. Une page ouverte pendant
