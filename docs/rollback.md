@@ -44,7 +44,7 @@ ours: then use 1.
 ## 3. racadm by SSH
 
     racadm fwupdate -s                                    # status
-    racadm fwupdate -g -u -a TFTP-SERVER -d PATH          # update; firmimg.d6 in PATH
+    racadm fwupdate -g -u -a TFTP-SERVER -d PATH          # update; firmimg.d6 in PATH (rename idrac6-ng-VERSION.d6)
     racadm fwupdate -r                                    # rollback
 
 In our image the command starts with our libraries, prints Dell's help and answers "not currently in progress".

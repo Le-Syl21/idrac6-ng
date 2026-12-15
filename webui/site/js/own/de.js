@@ -28,7 +28,7 @@ export const OWN = {
 'An update is being written…': 'Ein Update wird gerade geschrieben…',
 'Choose the firmware image, a .d6 file of about 56 MB.': 'Wählen Sie das Firmware-Image, eine .d6-Datei von etwa 56 MB.',
 'Dell’s own update page is still there:': 'Die Update-Seite von Dell ist weiterhin vorhanden:',
-'Firmware image (firmimg.d6)': 'Firmware-Image (firmimg.d6)',
+'Firmware image (.d6)': 'Firmware-Image (.d6)',
 'Log in again': 'Erneut anmelden',
 'Reading the standby firmware…': 'Standby-Firmware wird gelesen…',
 'Roll back to the standby firmware': 'Zur Standby-Firmware zurückkehren',

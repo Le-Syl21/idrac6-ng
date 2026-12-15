@@ -28,7 +28,7 @@ export const OWN = {
 'An update is being written…': '正在写入更新…',
 'Choose the firmware image, a .d6 file of about 56 MB.': '请选择固件映像，即约 56 MB 的 .d6 文件。',
 'Dell’s own update page is still there:': 'Dell 自带的更新页面仍然可用：',
-'Firmware image (firmimg.d6)': '固件映像 (firmimg.d6)',
+'Firmware image (.d6)': '固件映像 (.d6)',
 'Log in again': '重新登录',
 'Reading the standby firmware…': '正在读取备用固件…',
 'Roll back to the standby firmware': '回滚到备用固件',

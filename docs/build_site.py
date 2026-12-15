@@ -75,7 +75,7 @@ T = {
         "compat_more": 'Full matrix, browser by browser and client by client: <a href="{r}/blob/main/docs/compatibility.md">docs/compatibility.md</a>.',
         "h_flash": "Flashing in three steps",
         "flash": [
-            'Download <code>firmimg.d6</code> from the <a href="{rel}">latest release</a>. Export your settings and keep '
+            'Download <code>idrac6-ng-VERSION.d6</code> from the <a href="{rel}">latest release</a>. Export your settings and keep '
             "Dell's 2.92 <code>firmimg.d6</code> outside the server.",
             "Open <code>https://IDRAC/login.html</code>, log in, then Remote Access, iDRAC6, Update: choose the <code>.d6</code>, Upload.",
             "Leave “Preserve Configuration” checked, Next, confirm. After a few minutes the iDRAC resets into "
@@ -153,7 +153,7 @@ T = {
         "compat_more": 'Matrice complète, navigateur par navigateur et client par client : <a href="{r}/blob/main/docs/fr/compatibility.md">docs/fr/compatibility.md</a>.',
         "h_flash": "Flasher en trois étapes",
         "flash": [
-            'Téléchargez <code>firmimg.d6</code> depuis la <a href="{rel}">dernière version</a>. Exportez vos réglages et '
+            'Téléchargez <code>idrac6-ng-VERSION.d6</code> depuis la <a href="{rel}">dernière version</a>. Exportez vos réglages et '
             "gardez le <code>firmimg.d6</code> 2.92 de Dell hors du serveur.",
             "Ouvrez <code>https://IDRAC/login.html</code>, connectez-vous, puis Remote Access, iDRAC6, Update : choisissez le "
             "<code>.d6</code>, Upload.",

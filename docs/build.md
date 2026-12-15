@@ -18,6 +18,10 @@ Needs Docker, the toolchain image `idrac6-tc` and `work/tc` (toolchain/), the us
     packages/applets.sh; packages/bbout.sh                # names and output of BusyBox, on a running machine
     python3 firmware/verify.py work/292/img/firmimg.d6 work/pkg/fw/firmimg.d6   # CRCs, identity of the kernel, U-Boot and header, sizes
 
+The same image is also written as `idrac6-ng-X.YY.ZZ.d6` (from `VERSION` in build.py, for example
+`idrac6-ng-2.95.02.d6`): that is the file a release publishes, so two builds are never two files named alike.
+`racadm fwupdate` by TFTP still wants the name `firmimg.d6`.
+
 Nothing is flashed or sent anywhere: `firmimg.d6` is a file. Dell's files are read from the user's copy and are
 not in this repository.
 

@@ -144,7 +144,7 @@ function fwPage(view) {
   // Step 1: a file to send, or the standby firmware
   const first = () => {
     if (!can) { step.replaceChildren(h('p', {}, t('Your user may not configure the iDRAC.'))); return; }
-    step.replaceChildren(h('div', { class: 'fwrow' }, h('label', { for: 'fw-file' }, t('Firmware image (firmimg.d6)')), file, btn('Upload', upload, true)),
+    step.replaceChildren(h('div', { class: 'fwrow' }, h('label', { for: 'fw-file' }, t('Firmware image (.d6)')), file, btn('Upload', upload, true)),
       h('div', { class: 'fwrow' }, btn('Roll back to the standby firmware', rollback)));
   };
   // Step 2: the iDRAC checked the image; its version against the running one

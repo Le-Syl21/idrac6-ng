@@ -2,7 +2,8 @@
 """build.py [--only-removal] [--no-LIB ...] [--overlay DIR ...] DELL_FIRMIMG OUTDIR
 
 From the user's own firmimg.d6 (Dell iDRAC6 Monolithic 2.92) and the programs built by packages/ (work/pkg/out),
-write in OUTDIR: rootfs.img (cramfs), kernel.img, uboot.img (Dell's, unchanged), firmimg.d6 and sizes.txt.
+write in OUTDIR: rootfs.img (cramfs), kernel.img, uboot.img (Dell's, unchanged), firmimg.d6 and sizes.txt,
+and the same firmimg.d6 as idrac6-ng-X.YY.ZZ.d6 (VERSION), the file a release publishes.
 Nothing is sent to any machine. The same inputs give the same bytes.
 
 --only-removal   Java and ActiveX out, nothing else (the control for the tests)
@@ -305,6 +306,8 @@ def main(a):
     od.mkdir(parents=True, exist_ok=True)
     for n, d in (("kernel.img", kernel), ("rootfs.img", new), ("uboot.img", uboot), ("firmimg.d6", fw)):
         (od / n).write_bytes(d)
+    if not only:   # the same image under a name that says which one it is: the one to publish and to flash
+        (od / ("idrac6-ng-%d.%02d.%02d.d6" % VERSION)).write_bytes(fw)
     s = (f"rootfs {len(old)} -> {len(new)} bytes ({len(new) - len(old):+d}); partition {PART['rootfs']}, free {PART['rootfs'] - len(new)}\n"
          f"kernel {len(kernel)} (unchanged), partition {PART['kernel']}\nfirmimg {len(src)} -> {len(fw)}\n"
          f"unpacked {sum(len(n.data) for n in cramfs.read(old).values())} -> {sum(len(n.data) for n in r.t.values())}\n")

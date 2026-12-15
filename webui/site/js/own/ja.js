@@ -28,7 +28,7 @@ export const OWN = {
 'An update is being written…': 'アップデートを書き込み中です…',
 'Choose the firmware image, a .d6 file of about 56 MB.': 'ファームウェアイメージ（約 56 MB の .d6 ファイル）を選択してください。',
 'Dell’s own update page is still there:': 'Dell の更新ページも引き続き使えます:',
-'Firmware image (firmimg.d6)': 'ファームウェアイメージ (firmimg.d6)',
+'Firmware image (.d6)': 'ファームウェアイメージ (.d6)',
 'Log in again': '再ログイン',
 'Reading the standby firmware…': '待機中のファームウェアを読み込み中…',
 'Roll back to the standby firmware': '待機中のファームウェアに戻す',

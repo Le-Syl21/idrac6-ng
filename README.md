@@ -106,7 +106,8 @@ without curve25519 or ECDH P-256 no longer connect.
 
 Use Dell's own firmware update page; nothing else is needed.
 
-1. Download `firmimg.d6` from the [latest release](https://github.com/Le-Syl21/idrac6-ng/releases/latest).
+1. Download `idrac6-ng-VERSION.d6` (for example `idrac6-ng-2.95.02.d6`) from the [latest release](https://github.com/Le-Syl21/idrac6-ng/releases/latest);
+   the update pages take it under this name, `racadm fwupdate` wants it renamed `firmimg.d6`.
    Export your iDRAC settings and keep a copy of Dell's 2.92 firmware (`firmimg.d6`, from Dell's
    `ESM_Firmware_KPCCC_LN32_2.92_A00.BIN`) outside the server.
 2. Open `https://IDRAC/login.html` and log in. Remote Access, iDRAC6, Update: choose the `.d6`, Upload.
@@ -306,7 +307,8 @@ plus.
 
 La page de mise à jour du firmware de Dell suffit.
 
-1. Téléchargez `firmimg.d6` depuis la [dernière version](https://github.com/Le-Syl21/idrac6-ng/releases/latest).
+1. Téléchargez `idrac6-ng-VERSION.d6` (par exemple `idrac6-ng-2.95.02.d6`) depuis la [dernière version](https://github.com/Le-Syl21/idrac6-ng/releases/latest) ;
+   les pages de mise à jour le prennent sous ce nom, `racadm fwupdate` le veut renommé `firmimg.d6`.
    Exportez les réglages de votre iDRAC et gardez une copie du firmware 2.92 de Dell (`firmimg.d6`, tiré de
    `ESM_Firmware_KPCCC_LN32_2.92_A00.BIN` de Dell) hors du serveur.
 2. Ouvrez `https://IDRAC/login.html` et connectez-vous. Remote Access, iDRAC6, Update : choisissez le `.d6`, Upload.

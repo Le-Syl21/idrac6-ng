@@ -48,7 +48,7 @@ de Dell. Après deux mises à jour successives vers le nôtre, c'est le nôtre :
 ## 3. racadm par SSH
 
     racadm fwupdate -s                                    # status
-    racadm fwupdate -g -u -a TFTP-SERVER -d PATH          # update; firmimg.d6 in PATH
+    racadm fwupdate -g -u -a TFTP-SERVER -d PATH          # update; firmimg.d6 in PATH (renommer idrac6-ng-VERSION.d6)
     racadm fwupdate -r                                    # rollback
 
 Dans notre image, la commande démarre avec nos bibliothèques, affiche l'aide de Dell et répond « not currently in

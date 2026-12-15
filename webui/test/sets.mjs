@@ -312,7 +312,7 @@ await go(p, 'soladv'); await f(p, 'serialOverLanAccInt').fill('58'); await post(
 {
   const fw = async (name, text) => { const g = await open(); await go(g, 'fwupdate'); await until(g, () => /2\.95 \(Build 02\)/.test(document.querySelector('#content dl')?.textContent));
     await g.setInputFiles('#fw-file', { name, mimeType: 'application/octet-stream', buffer: Buffer.concat([Buffer.from(text), Buffer.alloc(2 << 20)]) }); return g; };
-  let g = await fw('firmimg.d6', 'image'); ok(/2\.91/.test(await g.textContent('#content dl')), 'firmware: standby version');
+  let g = await fw('idrac6-ng-2.95.02.d6', 'image'); ok(/2\.91/.test(await g.textContent('#content dl')), 'firmware: standby version');
   await g.click('.fwrow .btn.main'); await until(g, () => /2\.95 \(Build 03\)/.test(document.querySelector('.fwstep')?.textContent), 30000); ok(true, 'firmware: new version shown');
   ok(await g.isChecked('#fw-keep'), 'firmware: configuration kept by default'); g.once('dialog', (d) => d.accept());
   await g.click('.fwstep .btn.main'); await until(g, () => /restarts/.test(document.querySelector('.fwsay')?.textContent), 30000); ok(true, 'firmware: written, restart announced');

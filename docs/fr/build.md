@@ -19,6 +19,10 @@ QEMU de docs/fr/qemu.md.
     packages/applets.sh; packages/bbout.sh                # names and output of BusyBox, on a running machine
     python3 firmware/verify.py work/292/img/firmimg.d6 work/pkg/fw/firmimg.d6   # CRCs, identity of the kernel, U-Boot and header, sizes
 
+La même image est aussi écrite sous le nom `idrac6-ng-X.YY.ZZ.d6` (d'après `VERSION` dans build.py, par exemple
+`idrac6-ng-2.95.02.d6`) : c'est le fichier que publie une version, pour que deux builds ne portent jamais le même
+nom. `racadm fwupdate` par TFTP veut toujours le nom `firmimg.d6`.
+
 Rien n'est flashé ni envoyé nulle part : `firmimg.d6` est un fichier. Les fichiers de Dell sont lus depuis la copie
 de l'utilisateur et ne sont pas dans ce dépôt.
 
