@@ -6,7 +6,8 @@
 
 **idrac6-ng is a modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's last firmware,
 2.92 (which Dell lists for the R310, R410, R510, R610, R710, T310, T410 and T610).** It calls itself version 2.95 (Build 02).
-It has been tried in an emulator and flashed on four real servers: three R710 and an R510.
+It has been tried in an emulator and flashed on real servers: three R710 and an R510 of ours, and an R610
+([reported by lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1)).
 
 **Website: [le-syl21.github.io/idrac6-ng](https://le-syl21.github.io/idrac6-ng/)** · **Download:
 [latest release](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (the ready-to-flash `.d6` image) ·
@@ -141,7 +142,8 @@ Details, the other ways back (racadm, U-Boot recovery) and what was proved: [doc
 ### Compatibility
 
 Tested on the emulator and, for flashing, the pages, SSH, Active Directory and rollback, on a real R710; flashing,
-the pages and SSH also on two more R710 and an R510.
+the pages and SSH also on two more R710 and an R510. A user flashed an R610 and
+[reports that it works fine](https://github.com/Le-Syl21/idrac6-ng/issues/1).
 
 - **Browsers**: Chromium and Firefox on Linux work for login (local and Active Directory users), single sign-on, the
   console and virtual media. Windows browsers were not tested yet.
@@ -203,7 +205,8 @@ firmware and your settings at hand, and do not flash a server you cannot afford 
 
 **idrac6-ng est un firmware modernisé pour l'iDRAC6 de Dell des serveurs PowerEdge de 11e génération, construit sur le
 dernier firmware de Dell, le 2.92 (que Dell indique pour les R310, R410, R510, R610, R710, T310, T410 et T610).** Il
-porte le numéro de version 2.95 (Build 02). Il a été essayé dans un émulateur et flashé sur quatre vrais serveurs : trois R710 et un R510.
+porte le numéro de version 2.95 (Build 02). Il a été essayé dans un émulateur et flashé sur de vrais
+serveurs : trois R710 et un R510 chez nous, et un R610 ([signalé par lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1)).
 
 **Site : [le-syl21.github.io/idrac6-ng/fr/](https://le-syl21.github.io/idrac6-ng/fr/)** · **Téléchargement :
 [dernière version](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (l'image `.d6` prête à flasher) ·
@@ -345,7 +348,8 @@ Détails, les autres chemins de retour (racadm, récupération par U-Boot) et ce
 ### Compatibilité
 
 Testé sur l'émulateur et, pour le flashage, les pages, SSH, Active Directory et le retour arrière, sur un vrai R710 ;
-le flashage, les pages et SSH aussi sur deux autres R710 et un R510.
+le flashage, les pages et SSH aussi sur deux autres R710 et un R510. Un utilisateur a flashé un R610 et
+[signale que tout fonctionne bien](https://github.com/Le-Syl21/idrac6-ng/issues/1).
 
 - **Navigateurs** : Chromium et Firefox sous Linux fonctionnent pour la connexion (utilisateurs locaux et Active
   Directory), l'authentification unique, la console et les médias virtuels. Les navigateurs sous Windows ne sont pas
