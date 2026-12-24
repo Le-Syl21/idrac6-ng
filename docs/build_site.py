@@ -32,7 +32,7 @@ T = {
         "lead": "Dell's last iDRAC6 firmware, 2.92, with its Java and ActiveX clients replaced by an HTML5 console and web "
                 "pages, and its open-source software brought up to date. Dell's own programs, kernel and boot loader are "
                 "kept. Version 2.95 (Build 02), for PowerEdge 11G servers (R310, R410, R510, R610, R710, T310, T410, T610 are the "
-                "models Dell lists for 2.92); tried on a real R710 and in an emulator.",
+                "models Dell lists for 2.92); tried on real R710, R510 and R610 servers and in an emulator.",
         "btn_release": "Download the .d6 image",
         "btn_demo": "Try the demo",
         "btn_docs": "Documentation",
@@ -108,7 +108,7 @@ T = {
                 "et des pages web HTML5, et dont les logiciels libres sont mis à jour. Les programmes, le noyau et le "
                 "chargeur de démarrage de Dell sont conservés. Version 2.95 (Build 02), pour les serveurs PowerEdge de 11e génération "
                 "(R310, R410, R510, R610, R710, T310, T410, T610 sont les modèles que Dell indique pour le 2.92) ; essayé "
-                "sur un vrai R710 et dans un émulateur.",
+                "sur de vrais serveurs R710, R510 et R610 et dans un émulateur.",
         "btn_release": "Télécharger l'image .d6",
         "btn_demo": "Essayer la démo",
         "btn_docs": "Documentation",
