@@ -32,6 +32,9 @@ carte vFlash acceptée par le firmware de Dell.
 Windows n'a pas été testé : aucune machine Windows n'était disponible pour ce passage. Rien ci-dessus n'est une
 supposition pour Windows ; les réglages d'authentification unique ci-dessous sont ceux qui sont documentés.
 
+Safari n'a pas été testé non plus. Un utilisateur [signale](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893) que le firmware
+fonctionne très bien depuis un Mac avec Safari, sur un R610, sans dire lesquelles des fonctions ci-dessus il a utilisées.
+
 ### Étapes
 
 - **Firefox, certificat de la console.** Firefox garde les exceptions de certificat par port : accepter le certificat

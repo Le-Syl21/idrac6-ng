@@ -32,6 +32,9 @@ accepts.
 Windows was not tested: no Windows machine was available for this run. Nothing above is a guess for Windows; the single sign-on settings below are the
 documented ones.
 
+Safari was not tested either. A user [reports](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893) that the firmware "works
+great" from a Mac with Safari, on an R610, without saying which of the features above were used.
+
 ### Steps
 
 - **Firefox, console certificate.** Firefox keeps certificate exceptions per port: accepting the iDRAC's

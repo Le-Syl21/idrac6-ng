@@ -6,9 +6,9 @@
 
 **idrac6-ng is a modernised firmware for the Dell iDRAC6 of PowerEdge 11G servers, built on Dell's last firmware,
 2.92 (which Dell lists for the R310, R410, R510, R610, R710, T310, T410 and T610).** It calls itself version 2.95 (Build 02).
-It has been tried in an emulator and flashed on real servers: three R710 and an R510 of ours, and an R610
-([reported by lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1)) and an R410 (reported by nelim on
-Discord).
+It has been tried in an emulator and flashed on real servers: three R710 and an R510 of ours, two R610
+(reported by [lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1) and
+[TylerB260](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893)) and an R410 (reported by nelim on Discord).
 
 **Website: [le-syl21.github.io/idrac6-ng](https://le-syl21.github.io/idrac6-ng/)** · **Download:
 [latest release](https://github.com/Le-Syl21/idrac6-ng/releases/latest)** (the ready-to-flash `.d6` image) ·
@@ -143,12 +143,13 @@ Details, the other ways back (racadm, U-Boot recovery) and what was proved: [doc
 ### Compatibility
 
 Tested on the emulator and, for flashing, the pages, SSH, Active Directory and rollback, on a real R710; flashing,
-the pages and SSH also on two more R710 and an R510. A user flashed an R610 and
-[reports that it works fine](https://github.com/Le-Syl21/idrac6-ng/issues/1); another says the same of an R410 on
+the pages and SSH also on two more R710 and an R510. Two users flashed an R610 and report that it works fine
+([first](https://github.com/Le-Syl21/idrac6-ng/issues/1), [second](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893)); another says the same of an R410 on
 Discord.
 
 - **Browsers**: Chromium and Firefox on Linux work for login (local and Active Directory users), single sign-on, the
-  console and virtual media. Windows browsers were not tested yet.
+  console and virtual media. Windows browsers were not tested yet. Safari was not tested by us: a user
+  [reports](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893) that it works great from a Mac.
 - **Firefox and the console**: Firefox keeps certificate exceptions per port, so accept the iDRAC's certificate once
   on the relay port too (`https://IDRAC:5901/`); the console page links to it.
 - **Single sign-on**: open the iDRAC by its name, never its address, and allow the browser to send its Kerberos ticket
@@ -208,7 +209,8 @@ firmware and your settings at hand, and do not flash a server you cannot afford 
 **idrac6-ng est un firmware modernisé pour l'iDRAC6 de Dell des serveurs PowerEdge de 11e génération, construit sur le
 dernier firmware de Dell, le 2.92 (que Dell indique pour les R310, R410, R510, R610, R710, T310, T410 et T610).** Il
 porte le numéro de version 2.95 (Build 02). Il a été essayé dans un émulateur et flashé sur de vrais
-serveurs : trois R710 et un R510 chez nous, un R610 ([signalé par lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1))
+serveurs : trois R710 et un R510 chez nous, deux R610 (signalés par
+[lorddoskias](https://github.com/Le-Syl21/idrac6-ng/issues/1) et [TylerB260](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893))
 et un R410 (signalé par nelim sur Discord).
 
 **Site : [le-syl21.github.io/idrac6-ng/fr/](https://le-syl21.github.io/idrac6-ng/fr/)** · **Téléchargement :
@@ -351,13 +353,14 @@ Détails, les autres chemins de retour (racadm, récupération par U-Boot) et ce
 ### Compatibilité
 
 Testé sur l'émulateur et, pour le flashage, les pages, SSH, Active Directory et le retour arrière, sur un vrai R710 ;
-le flashage, les pages et SSH aussi sur deux autres R710 et un R510. Un utilisateur a flashé un R610 et
-[signale que tout fonctionne bien](https://github.com/Le-Syl21/idrac6-ng/issues/1) ; un autre dit la même
-chose d'un R410 sur Discord.
+le flashage, les pages et SSH aussi sur deux autres R710 et un R510. Deux utilisateurs ont flashé un R610 et
+signalent que tout fonctionne bien ([le premier](https://github.com/Le-Syl21/idrac6-ng/issues/1),
+[le second](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893)) ; un autre dit la même chose d'un R410 sur Discord.
 
 - **Navigateurs** : Chromium et Firefox sous Linux fonctionnent pour la connexion (utilisateurs locaux et Active
   Directory), l'authentification unique, la console et les médias virtuels. Les navigateurs sous Windows ne sont pas
-  encore testés.
+  encore testés. Safari n'a pas été testé par nous : un utilisateur [signale](https://github.com/Le-Syl21/idrac6-ng/issues/1#issuecomment-8239805893)
+  que tout fonctionne très bien depuis un Mac.
 - **Firefox et la console** : Firefox garde les exceptions de certificat par port ; acceptez donc aussi une fois le
   certificat de l'iDRAC sur le port du relais (`https://IDRAC:5901/`) ; la page de console y mène.
 - **Authentification unique** : ouvrez l'iDRAC par son nom, jamais par son adresse, et autorisez le navigateur à lui

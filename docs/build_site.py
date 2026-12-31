@@ -65,7 +65,8 @@ T = {
         "h_compat": "Compatibility",
         "compat": [
             "Chromium and Firefox on Linux: login (local and Active Directory users), single sign-on, console and virtual "
-            "media work. Windows browsers are not tested yet.",
+            "media work. Windows browsers are not tested yet. Safari is not tested by us: a user reports that it works "
+            "great from a Mac.",
             "Firefox keeps certificate exceptions per port: accept the iDRAC's certificate once on the relay port too "
             "(<code>https://IDRAC:5901/</code>); the console page links to it.",
             "Single sign-on: open the iDRAC by its name, never its address, and allow the browser to send it its Kerberos ticket.",
@@ -141,7 +142,8 @@ T = {
         "h_compat": "Compatibilité",
         "compat": [
             "Chromium et Firefox sous Linux : connexion (utilisateurs locaux et Active Directory), authentification unique, "
-            "console et médias virtuels fonctionnent. Les navigateurs sous Windows ne sont pas encore testés.",
+            "console et médias virtuels fonctionnent. Les navigateurs sous Windows ne sont pas encore testés. Safari n'a "
+            "pas été testé par nous : un utilisateur signale que tout fonctionne très bien depuis un Mac.",
             "Firefox garde les exceptions de certificat par port : acceptez aussi une fois le certificat de l'iDRAC sur le "
             "port du relais (<code>https://IDRAC:5901/</code>) ; la page de console y mène.",
             "Authentification unique : ouvrez l'iDRAC par son nom, jamais par son adresse, et autorisez le navigateur à lui "

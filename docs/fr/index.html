@@ -104,7 +104,7 @@
 
 <h2 id="compat">Compatibilité</h2>
 <ul>
-<li>Chromium et Firefox sous Linux : connexion (utilisateurs locaux et Active Directory), authentification unique, console et médias virtuels fonctionnent. Les navigateurs sous Windows ne sont pas encore testés.</li>
+<li>Chromium et Firefox sous Linux : connexion (utilisateurs locaux et Active Directory), authentification unique, console et médias virtuels fonctionnent. Les navigateurs sous Windows ne sont pas encore testés. Safari n'a pas été testé par nous : un utilisateur signale que tout fonctionne très bien depuis un Mac.</li>
 <li>Firefox garde les exceptions de certificat par port : acceptez aussi une fois le certificat de l'iDRAC sur le port du relais (<code>https://IDRAC:5901/</code>) ; la page de console y mène.</li>
 <li>Authentification unique : ouvrez l'iDRAC par son nom, jamais par son adresse, et autorisez le navigateur à lui envoyer son ticket Kerberos.</li>
 <li>Clients lourds : les jars Java de Dell restent dans <code>/software/</code> pour les programmes qui les téléchargent, comme <a href="https://github.com/DomiStyle/docker-idrac6">DomiStyle/docker-idrac6</a> ; le port 5900 est inchangé.</li>
